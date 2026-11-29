@@ -1,0 +1,2653 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Запрошення на побачення — Інтерактивний конструктор</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --font-main: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: var(--font-main);
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+      background: #140b1d;
+      color: #fff8fb;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Кастомний скролбар */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(255, 255, 255, 0.05);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(244, 114, 182, 0.45);
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(244, 114, 182, 0.75);
+    }
+
+    /* ================= АНІМАЦІЇ БЛОКІВ (12+) ================= */
+    @keyframes blockFadeUp {
+      0% { opacity: 0; transform: translateY(28px) scale(0.98); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .anim-block-fade-up { animation: blockFadeUp 0.55s cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+    @keyframes blockZoomIn {
+      0% { opacity: 0; transform: scale(0.84); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+    .anim-block-zoom-in { animation: blockZoomIn 0.5s cubic-bezier(0.16, 1, 0.3, 1) both; }
+
+    @keyframes blockSpring {
+      0% { opacity: 0; transform: translateY(36px) scale(0.92); }
+      65% { opacity: 1; transform: translateY(-6px) scale(1.02); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .anim-block-spring { animation: blockSpring 0.68s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+
+    @keyframes blockExpand {
+      0% { opacity: 0; transform: scale(0.95, 0.8); filter: blur(6px); }
+      100% { opacity: 1; transform: scale(1, 1); filter: blur(0); }
+    }
+    .anim-block-expand { animation: blockExpand 0.52s ease-out both; }
+
+    @keyframes blockSlideLeft {
+      0% { opacity: 0; transform: translateX(-36px); }
+      100% { opacity: 1; transform: translateX(0); }
+    }
+    .anim-block-slide-left { animation: blockSlideLeft 0.52s cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+    @keyframes blockSlideRight {
+      0% { opacity: 0; transform: translateX(36px); }
+      100% { opacity: 1; transform: translateX(0); }
+    }
+    .anim-block-slide-right { animation: blockSlideRight 0.52s cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+    @keyframes blockFloatCard {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-7px); }
+    }
+    .anim-block-float {
+      animation: blockFadeUp 0.5s ease-out both, blockFloatCard 4.2s ease-in-out 0.5s infinite;
+    }
+
+    @keyframes blockBreath {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.016); }
+    }
+    .anim-block-breath {
+      animation: blockFadeUp 0.5s ease-out both, blockBreath 3.6s ease-in-out 0.5s infinite;
+    }
+
+    @keyframes blockTilt3D {
+      0% { opacity: 0; transform: perspective(900px) rotateX(12deg) translateY(20px); }
+      100% { opacity: 1; transform: perspective(900px) rotateX(0deg) translateY(0); }
+    }
+    .anim-block-tilt3d { animation: blockTilt3D 0.6s cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+    @keyframes blockElastic {
+      0% { opacity: 0; transform: scaleX(1.14) scaleY(0.84); }
+      55% { opacity: 1; transform: scaleX(0.96) scaleY(1.05); }
+      100% { opacity: 1; transform: scaleX(1) scaleY(1); }
+    }
+    .anim-block-elastic { animation: blockElastic 0.65s ease-out both; }
+
+    @keyframes blockCascade {
+      0% { opacity: 0; transform: translateY(18px) rotate(-1.5deg); }
+      100% { opacity: 1; transform: translateY(0) rotate(0deg); }
+    }
+    .anim-block-cascade { animation: blockCascade 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+
+    @keyframes blockDissolve {
+      0% { opacity: 0; filter: blur(10px); }
+      100% { opacity: 1; filter: blur(0); }
+    }
+    .anim-block-dissolve { animation: blockDissolve 0.6s ease both; }
+
+    /* ================= АНІМАЦІЇ КНОПОК (12+) ================= */
+    @keyframes btnPulseAnim {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+    }
+    .btn-fx-pulse { animation: btnPulseAnim 2s infinite ease-in-out; }
+
+    @keyframes btnJellyAnim {
+      0%, 100% { transform: scale(1, 1); }
+      25% { transform: scale(1.08, 0.92); }
+      50% { transform: scale(0.95, 1.05); }
+      75% { transform: scale(1.03, 0.97); }
+    }
+    .btn-fx-jelly:hover { animation: btnJellyAnim 0.65s ease; }
+
+    .btn-fx-neon {
+      box-shadow: 0 0 16px rgba(244, 114, 182, 0.55), 0 0 32px rgba(192, 132, 252, 0.3);
+      transition: transform 0.2s ease, box-shadow 0.25s ease;
+    }
+    .btn-fx-neon:hover {
+      box-shadow: 0 0 24px rgba(244, 114, 182, 0.9), 0 0 44px rgba(192, 132, 252, 0.6);
+      transform: translateY(-2px) scale(1.03);
+    }
+
+    .btn-fx-shine {
+      position: relative;
+      overflow: hidden;
+    }
+    .btn-fx-shine::after {
+      content: "";
+      position: absolute;
+      top: -50%;
+      left: -75%;
+      width: 50%;
+      height: 200%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.45), transparent);
+      transform: rotate(25deg);
+      animation: shineSweep 3.2s infinite;
+    }
+    @keyframes shineSweep {
+      0% { left: -75%; }
+      55%, 100% { left: 135%; }
+    }
+
+    @keyframes btnHopAnim {
+      0%, 100% { transform: translateY(0); }
+      40% { transform: translateY(-8px); }
+      65% { transform: translateY(-3px); }
+    }
+    .btn-fx-hop { animation: btnHopAnim 2.2s infinite ease-in-out; }
+
+    .btn-fx-tilt { transition: transform 0.25s ease; }
+    .btn-fx-tilt:hover { transform: rotate(-3deg) scale(1.04); }
+
+    .btn-fx-magnet { transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1); }
+    .btn-fx-magnet:hover { transform: scale(1.1); }
+
+    .btn-fx-rubber { transition: transform 0.15s ease; }
+    .btn-fx-rubber:active { transform: scale(0.9, 1.12); }
+
+    @keyframes btnHeartBeat {
+      0%, 100% { transform: scale(1); }
+      14% { transform: scale(1.11); }
+      28% { transform: scale(1); }
+      42% { transform: scale(1.07); }
+      70% { transform: scale(1); }
+    }
+    .btn-fx-heartbeat { animation: btnHeartBeat 2.4s infinite; }
+
+    @keyframes btnFloatGentle {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-5px); }
+    }
+    .btn-fx-float { animation: btnFloatGentle 2.8s ease-in-out infinite; }
+
+    .btn-fx-glide { transition: transform 0.25s ease, letter-spacing 0.25s ease; }
+    .btn-fx-glide:hover { transform: translateX(4px); letter-spacing: 0.02em; }
+
+    @keyframes btnGlowSoft {
+      0%, 100% { filter: brightness(1); }
+      50% { filter: brightness(1.18); }
+    }
+    .btn-fx-glow { animation: btnGlowSoft 2.5s ease-in-out infinite; }
+
+    /* ================= ЕФЕКТИ НА ФОНІ ТА ПІСЛЯ КЛІКУ ================= */
+    .ambient-particle {
+      position: fixed;
+      pointer-events: none;
+      user-select: none;
+      z-index: 5;
+      will-change: transform, opacity;
+    }
+
+    @keyframes fallDrift {
+      0% {
+        transform: translate3d(0, -10vh, 0) rotate(0deg) scale(0.85);
+        opacity: 0;
+      }
+      12% {
+        opacity: 0.9;
+      }
+      88% {
+        opacity: 0.85;
+      }
+      100% {
+        transform: translate3d(var(--drift-x, 35px), 108vh, 0) rotate(var(--rot, 240deg)) scale(1.05);
+        opacity: 0;
+      }
+    }
+
+    @keyframes riseBubble {
+      0% {
+        transform: translate3d(0, 105vh, 0) scale(0.6);
+        opacity: 0;
+      }
+      15% {
+        opacity: 0.75;
+      }
+      85% {
+        opacity: 0.65;
+      }
+      100% {
+        transform: translate3d(var(--drift-x, -25px), -12vh, 0) scale(1.15);
+        opacity: 0;
+      }
+    }
+
+    @keyframes clickBurstParticle {
+      0% {
+        transform: translate(-50%, -50%) scale(0.4);
+        opacity: 1;
+      }
+      100% {
+        transform: translate(calc(-50% + var(--tx)), calc(-50% + var(--ty))) scale(1.25) rotate(var(--rot, 120deg));
+        opacity: 0;
+      }
+    }
+
+    @keyframes clickRippleWave {
+      0% {
+        transform: translate(-50%, -50%) scale(0.2);
+        opacity: 0.85;
+      }
+      100% {
+        transform: translate(-50%, -50%) scale(2.8);
+        opacity: 0;
+      }
+    }
+
+    .click-burst-el {
+      position: fixed;
+      pointer-events: none;
+      z-index: 60;
+      user-select: none;
+      animation: clickBurstParticle 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .click-ripple-el {
+      position: fixed;
+      pointer-events: none;
+      z-index: 59;
+      width: 56px;
+      height: 56px;
+      border-radius: 9999px;
+      border: 3px solid rgba(244, 114, 182, 0.85);
+      animation: clickRippleWave 0.7s ease-out forwards;
+    }
+
+    /* Стандартні теми фону */
+    .bg-theme-velvet-rose {
+      background: radial-gradient(circle at 15% 15%, #581c46 0%, #260c28 48%, #120718 100%);
+    }
+    .bg-theme-twilight-lavender {
+      background: radial-gradient(circle at 80% 10%, #4c1d95 0%, #1e1b4b 52%, #0c0a1d 100%);
+    }
+    .bg-theme-warm-peach {
+      background: radial-gradient(circle at 20% 20%, #9d174d 0%, #7c2d12 52%, #291018 100%);
+    }
+    .bg-theme-midnight-sakura {
+      background: radial-gradient(circle at 50% 0%, #831843 0%, #3b0764 55%, #0f0720 100%);
+    }
+    .bg-theme-cozy-candle {
+      background: radial-gradient(circle at 50% 35%, #78350f 0%, #3f1d18 55%, #160b0e 100%);
+    }
+    .bg-theme-mint-dream {
+      background: radial-gradient(circle at 75% 20%, #115e59 0%, #1e3a5f 55%, #0b1320 100%);
+    }
+  </style>
+</head>
+<body>
+  <div id="app"></div>
+
+  <script>
+    // =========================================================================
+    // 1. КОНСТАНТИ, КАТАЛОГИ ЕФЕКТІВ (12+ В КОЖНІЙ КАТЕГОРІЇ) ТА СТАН
+    // =========================================================================
+
+    const BLOCK_ANIMATIONS = [
+      { id: 'fade-up', name: 'Плавне випливання знизу', cls: 'anim-block-fade-up' },
+      { id: 'zoom-in', name: 'Масштабування (Zoom-in)', cls: 'anim-block-zoom-in' },
+      { id: 'spring', name: 'Пружинний виїзд', cls: 'anim-block-spring' },
+      { id: 'expand', name: 'Розгортання з фокусом', cls: 'anim-block-expand' },
+      { id: 'slide-left', name: 'Виїзд зліва', cls: 'anim-block-slide-left' },
+      { id: 'slide-right', name: 'Виїзд справа', cls: 'anim-block-slide-right' },
+      { id: 'float', name: 'Левітація картки', cls: 'anim-block-float' },
+      { id: 'breath', name: 'М’яке дихання', cls: 'anim-block-breath' },
+      { id: 'tilt3d', name: '3D-нахил при появі', cls: 'anim-block-tilt3d' },
+      { id: 'elastic', name: 'Еластична поява', cls: 'anim-block-elastic' },
+      { id: 'cascade', name: 'Каскадний поворот', cls: 'anim-block-cascade' },
+      { id: 'dissolve', name: 'Плавне розчинення', cls: 'anim-block-dissolve' }
+    ];
+
+    const BUTTON_ANIMATIONS = [
+      { id: 'pulse', name: 'Пульсація кохання', cls: 'btn-fx-pulse' },
+      { id: 'jelly', name: 'Желе при наведенні', cls: 'btn-fx-jelly' },
+      { id: 'neon', name: 'Неонове сяйво', cls: 'btn-fx-neon' },
+      { id: 'shine', name: 'Хвиля блиску', cls: 'btn-fx-shine' },
+      { id: 'hop', name: 'Веселе підстрибування', cls: 'btn-fx-hop' },
+      { id: 'tilt', name: 'Ігровий нахил', cls: 'btn-fx-tilt' },
+      { id: 'magnet', name: 'Магнітне збільшення', cls: 'btn-fx-magnet' },
+      { id: 'rubber', name: 'Гумовий натиск', cls: 'btn-fx-rubber' },
+      { id: 'heartbeat', name: 'Сердечний імпульс', cls: 'btn-fx-heartbeat' },
+      { id: 'float', name: 'Плаваючий рух', cls: 'btn-fx-float' },
+      { id: 'glide', name: 'Стрімке ковзання', cls: 'btn-fx-glide' },
+      { id: 'glow', name: 'М’яке мерехтіння', cls: 'btn-fx-glow' }
+    ];
+
+    const AMBIENT_EFFECTS = [
+      { id: 'hearts', name: 'Падаючі сердечка', glyphs: ['💖', '💕', '💗', '💓', '❤️'], mode: 'fall' },
+      { id: 'confetti', name: 'Кольорове конфеті', glyphs: ['✨', '🎉', '🩷', '💜', '💛', '🩵'], mode: 'fall' },
+      { id: 'stardust', name: 'Зоряний пил', glyphs: ['✦', '✧', '⭐', '🌟', '✨'], mode: 'fall' },
+      { id: 'bubbles', name: 'Мильні бульбашки', glyphs: ['🫧', '⚪', '🩵', '🩷'], mode: 'rise' },
+      { id: 'stars', name: 'Плаваючі зірочки', glyphs: ['⭐', '🌙', '✨', '💫'], mode: 'rise' },
+      { id: 'petals', name: 'Квіткові пелюстки', glyphs: ['🌸', '🌷', '🌺', '💮'], mode: 'fall' },
+      { id: 'fireflies', name: 'Теплі світлячки', glyphs: ['✨', '💛', '🧡', '🌟'], mode: 'rise' },
+      { id: 'cupid', name: 'Стріли й бантики', glyphs: ['💘', '🎀', '💌', '💖'], mode: 'fall' },
+      { id: 'snow-magic', name: 'Магічний сніжок', glyphs: ['❄️', '❅', '✨', '🤍'], mode: 'fall' },
+      { id: 'sweet', name: 'Солодкий настрій', glyphs: ['🍓', '🍰', '🍫', '🥂'], mode: 'fall' },
+      { id: 'butterflies', name: 'Легкі метелики', glyphs: ['🦋', '🌸', '✨', '💜'], mode: 'rise' },
+      { id: 'bokeh-gems', name: 'Сяючі самоцвіти', glyphs: ['💎', '🔮', '💜', '🩷'], mode: 'rise' },
+      { id: 'none', name: 'Без ефектів на фоні', glyphs: [], mode: 'none' }
+    ];
+
+    const CLICK_EFFECTS = [
+      { id: 'heart-burst', name: 'Спалах сердечок', glyphs: ['💖', '💕', '💗', '❤️'], type: 'burst' },
+      { id: 'sparkle-pop', name: 'Іскри та зірочки', glyphs: ['✨', '⭐', '🌟', '💫'], type: 'burst' },
+      { id: 'confetti-pop', name: 'Салют конфеті', glyphs: ['🎉', '🎊', '🩷', '💜', '💛'], type: 'burst' },
+      { id: 'ripple-wave', name: 'Хвилі-кола при кліку', glyphs: [], type: 'ripple' },
+      { id: 'blossom-pop', name: 'Квітковий вибух', glyphs: ['🌸', '🌷', '🌺', '✨'], type: 'burst' },
+      { id: 'bow-pop', name: 'Бантики та поцілунки', glyphs: ['🎀', '💋', '💌', '💖'], type: 'burst' },
+      { id: 'gem-pop', name: 'Сяйво кристалів', glyphs: ['💎', '✨', '💜', '🩵'], type: 'burst' },
+      { id: 'sweet-pop', name: 'Смачний спалах', glyphs: ['🍓', '🍫', '🥂', '✨'], type: 'burst' },
+      { id: 'butterfly-pop', name: 'Зграйка метеликів', glyphs: ['🦋', '✨', '🌸'], type: 'burst' },
+      { id: 'firework-pop', name: 'Романтичний феєрверк', glyphs: ['🎆', '🎇', '💖', '✨'], type: 'burst' },
+      { id: 'glow-ring-hearts', name: 'Кільця + сердечка', glyphs: ['💖', '✨'], type: 'both' },
+      { id: 'none', name: 'Без ефекту при кліку', glyphs: [], type: 'none' }
+    ];
+
+    const STANDARD_BACKGROUNDS = [
+      { id: 'velvet-rose', name: 'Оксамитова троянда', cls: 'bg-theme-velvet-rose' },
+      { id: 'twilight-lavender', name: 'Сутінкова лаванда', cls: 'bg-theme-twilight-lavender' },
+      { id: 'warm-peach', name: 'Теплий захід сонця', cls: 'bg-theme-warm-peach' },
+      { id: 'midnight-sakura', name: 'Нічна сакура', cls: 'bg-theme-midnight-sakura' },
+      { id: 'cozy-candle', name: 'Затишна свічка', cls: 'bg-theme-cozy-candle' },
+      { id: 'mint-dream', name: 'М’ятна мрія', cls: 'bg-theme-mint-dream' }
+    ];
+
+    const MEDIA_SIZE_PRESETS = [
+      { id: 'compact', name: 'Компактне', width: '100%', maxWidth: '240px', height: '160px' },
+      { id: 'medium', name: 'Середнє', width: '100%', maxWidth: '340px', height: '220px' },
+      { id: 'large', name: 'Велике', width: '100%', maxWidth: '460px', height: '300px' },
+      { id: 'wide', name: 'Широкоформатне', width: '100%', maxWidth: '520px', height: '230px' },
+      { id: 'square', name: 'Квадратне', width: '100%', maxWidth: '300px', height: '300px' },
+      { id: 'portrait', name: 'Портретне', width: '100%', maxWidth: '280px', height: '380px' },
+      { id: 'custom', name: 'Свій розмір (px)', width: '100%', maxWidth: '380px', height: '250px' }
+    ];
+
+    const DEFAULT_ACTIVITIES = [
+      { id: 'cinema', label: 'Сходити в кіно', emoji: '🎬' },
+      { id: 'bowling', label: 'Піти на боулінг', emoji: '🎳' },
+      { id: 'food', label: 'Щось смачно поїсти', emoji: '🍕' },
+      { id: 'cozy-home', label: 'Просто побути вдома в теплі', emoji: '🛋️' }
+    ];
+
+    const DEFAULT_CONFIG = {
+      recipientName: 'Для найріднішої людини 💖',
+      recipientBadgeVisible: true,
+      pageTitle: 'Запрошення на побачення',
+      questionTitle: 'Підеш зі мною на побачення?',
+      questionSubtitle: 'Обіцяю гарний настрій, турботу і багато приємних моментів ✨',
+      yesButtonText: 'Так, звісно! 💕',
+      noButtonText: 'Ні 😅',
+      noButtonEvades: true,
+
+      whenTitle: 'Коли тобі буде найзручніше?',
+      whenSubtitle: 'Обери будь-який день та зручну годину у календарі',
+      selectedDate: '',
+      selectedTime: '19:00',
+
+      whatTitle: 'Чим будемо займатися?',
+      whatSubtitle: 'Можна обрати один або кілька варіантів, а також дописати свій',
+      activities: DEFAULT_ACTIVITIES,
+      allowCustomActivity: true,
+      customActivityText: '',
+
+      summaryTitle: 'Наш план побачення ✨',
+      summaryNote: 'Буду чекати з нетерпінням! Натискай кнопку далі, щоб перейти далі.',
+      finalButtonText: 'Перейти далі →',
+      redirectUrl: 'https://t.me/',
+      openInNewTab: false,
+      telegramBotToken: '',
+      telegramChatId: '',
+      telegramAutoSendOnSummary: true,
+
+      // Загальний фон сторінки (резервний)
+      pageBgType: 'standard', // 'standard' | 'media'
+      pageStandardBg: 'velvet-rose',
+      pageMediaId: null,
+
+      // Ефекти
+      ambientEffect: 'hearts',
+      clickEffect: 'heart-burst',
+      buttonAnimation: 'pulse',
+      blockAnimation: 'spring',
+
+      // Індивідуальні налаштування кожного з 4 блоків та окремий фон кожної сторінки
+      blocks: {
+        1: {
+          pageBgType: 'standard',
+          pageStandardBg: 'velvet-rose',
+          pageMediaId: null,
+          bgType: 'standard',
+          standardBg: 'velvet-rose',
+          mediaId: null,
+          frameMediaId: null,
+          sizePreset: 'medium',
+          customWidthPx: 340,
+          customHeightPx: 220,
+          objectFit: 'cover',
+          blockAnim: 'spring',
+          clickFx: 'heart-burst'
+        },
+        2: {
+          pageBgType: 'standard',
+          pageStandardBg: 'twilight-lavender',
+          pageMediaId: null,
+          bgType: 'standard',
+          standardBg: 'twilight-lavender',
+          mediaId: null,
+          frameMediaId: null,
+          sizePreset: 'compact',
+          customWidthPx: 320,
+          customHeightPx: 180,
+          objectFit: 'cover',
+          blockAnim: 'fade-up',
+          clickFx: 'sparkle-pop'
+        },
+        3: {
+          pageBgType: 'standard',
+          pageStandardBg: 'warm-peach',
+          pageMediaId: null,
+          bgType: 'standard',
+          standardBg: 'warm-peach',
+          mediaId: null,
+          frameMediaId: null,
+          sizePreset: 'compact',
+          customWidthPx: 320,
+          customHeightPx: 180,
+          objectFit: 'cover',
+          blockAnim: 'zoom-in',
+          clickFx: 'confetti-pop'
+        },
+        4: {
+          pageBgType: 'standard',
+          pageStandardBg: 'midnight-sakura',
+          pageMediaId: null,
+          bgType: 'standard',
+          standardBg: 'midnight-sakura',
+          mediaId: null,
+          frameMediaId: null,
+          sizePreset: 'medium',
+          customWidthPx: 350,
+          customHeightPx: 230,
+          objectFit: 'cover',
+          blockAnim: 'float',
+          clickFx: 'glow-ring-hearts'
+        }
+      }
+    };
+
+    // =========================================================================
+    // 2. INDEXEDDB ДЛЯ ВЕЛИКИХ GIF (20МБ+) ТА БЕЗЗВУЧНИХ MP4 ФАЙЛІВ
+    // =========================================================================
+
+    const DB_NAME = 'DateInvitationMediaDB_v1';
+    const STORE_NAME = 'mediaFiles';
+
+    function openMediaDB() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(DB_NAME, 1);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains(STORE_NAME)) {
+            db.createObjectStore(STORE_NAME, { keyPath: 'id' });
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function saveMediaToDB(record) {
+      const db = await openMediaDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, 'readwrite');
+        tx.objectStore(STORE_NAME).put(record);
+        tx.oncomplete = () => resolve(record);
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    async function getAllMediaFromDB() {
+      try {
+        const db = await openMediaDB();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(STORE_NAME, 'readonly');
+          const req = tx.objectStore(STORE_NAME).getAll();
+          req.onsuccess = () => resolve(req.result || []);
+          req.onerror = () => reject(req.error);
+        });
+      } catch (e) {
+        return [];
+      }
+    }
+
+    async function deleteMediaFromDB(id) {
+      const db = await openMediaDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, 'readwrite');
+        tx.objectStore(STORE_NAME).delete(id);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    /**
+     * Розпізнає файл (GIF, зображення, або MP4/відео) та готує беззвучний циклічний формат.
+     * Для MP4 та інших відео файлів гарантує відсутність звуку (muted = true, volume = 0)
+     * та циклічне відтворення як анімація/GIF.
+     */
+    async function processUploadedMediaFile(file) {
+      const mime = (file.type || '').toLowerCase();
+      const lowerName = (file.name || '').toLowerCase();
+      const isMp4 = mime.includes('mp4') || lowerName.endsWith('.mp4');
+      const isVideo = mime.startsWith('video/') || isMp4 || lowerName.endsWith('.webm') || lowerName.endsWith('.mov');
+      const isGif = mime.includes('gif') || lowerName.endsWith('.gif');
+
+      let kind = 'image';
+      if (isMp4) {
+        kind = 'mp4-silent';
+      } else if (isVideo) {
+        kind = 'video-silent';
+      } else if (isGif) {
+        kind = 'gif';
+      }
+
+      // Якщо це MP4/відео, додатково перевіряємо декодування у <video> з вимкненим звуком
+      let durationSec = null;
+      if (kind === 'mp4-silent' || kind === 'video-silent') {
+        const tempUrl = URL.createObjectURL(file);
+        try {
+          durationSec = await new Promise((resolve) => {
+            const vid = document.createElement('video');
+            vid.muted = true;
+            vid.defaultMuted = true;
+            vid.volume = 0;
+            vid.playsInline = true;
+            vid.preload = 'metadata';
+            vid.onloadedmetadata = () => {
+              resolve(Number.isFinite(vid.duration) ? Math.round(vid.duration * 10) / 10 : null);
+            };
+            vid.onerror = () => resolve(null);
+            vid.src = tempUrl;
+          });
+        } finally {
+          URL.revokeObjectURL(tempUrl);
+        }
+      }
+
+      const id = 'media_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8);
+      const record = {
+        id,
+        name: file.name || 'media_file',
+        kind,
+        mime: file.type || (isMp4 ? 'video/mp4' : 'application/octet-stream'),
+        sizeBytes: file.size,
+        durationSec,
+        silentEnforced: kind === 'mp4-silent' || kind === 'video-silent',
+        blob: file,
+        createdAt: Date.now()
+      };
+
+      await saveMediaToDB(record);
+      return record;
+    }
+
+    function formatFileSize(bytes) {
+      if (!bytes && bytes !== 0) return '';
+      const mb = bytes / (1024 * 1024);
+      if (mb >= 1) return mb.toFixed(1) + ' МБ';
+      return Math.max(1, Math.round(bytes / 1024)) + ' КБ';
+    }
+
+    // =========================================================================
+    // 3. ГЛОБАЛЬНИЙ СТАН ДОДАТКУ
+    // =========================================================================
+
+    const STORAGE_KEY_CONFIG = 'date_invitation_config_v2';
+    const STORAGE_KEY_GUEST_STATE = 'date_invitation_guest_state_v2';
+
+    const state = {
+      mode: 'editor', // 'editor' | 'guest'
+      drawerOpen: true,
+      activeEditorTab: 'blocks', // 'blocks' | 'effects' | 'media' | 'share'
+      selectedBlockNum: 1,
+      currentStep: 1, // 1: Питання, 2: Коли, 3: Чим займемось, 4: Підсумок
+      config: structuredClone(DEFAULT_CONFIG),
+      mediaLibrary: [], // масив записів з IndexedDB
+      mediaObjectUrls: {}, // id -> objectURL
+      guestAnswers: {
+        accepted: false,
+        date: '',
+        time: '19:00',
+        selectedActivities: ['cinema', 'food'],
+        customActivity: '',
+        tgSentStatus: '',
+        tgLastAutoSentSig: ''
+      },
+      noButtonOffset: { x: 0, y: 0 },
+      saveToast: '',
+      uploadProgressText: '',
+      isUploading: false
+    };
+
+    function rebuildMediaUrls() {
+      Object.values(state.mediaObjectUrls).forEach((url) => {
+        try { URL.revokeObjectURL(url); } catch (_) {}
+      });
+      state.mediaObjectUrls = {};
+      for (const item of state.mediaLibrary) {
+        if (item && item.blob) {
+          state.mediaObjectUrls[item.id] = URL.createObjectURL(item.blob);
+        }
+      }
+    }
+
+    function loadSavedConfig() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_CONFIG);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state.config = {
+            ...structuredClone(DEFAULT_CONFIG),
+            ...parsed,
+            activities: Array.isArray(parsed.activities) && parsed.activities.length > 0
+              ? parsed.activities
+              : structuredClone(DEFAULT_ACTIVITIES),
+            blocks: {
+              ...structuredClone(DEFAULT_CONFIG.blocks),
+              ...(parsed.blocks || {}),
+              1: { ...structuredClone(DEFAULT_CONFIG.blocks[1]), ...((parsed.blocks && parsed.blocks[1]) || {}) },
+              2: { ...structuredClone(DEFAULT_CONFIG.blocks[2]), ...((parsed.blocks && parsed.blocks[2]) || {}) },
+              3: { ...structuredClone(DEFAULT_CONFIG.blocks[3]), ...((parsed.blocks && parsed.blocks[3]) || {}) },
+              4: { ...structuredClone(DEFAULT_CONFIG.blocks[4]), ...((parsed.blocks && parsed.blocks[4]) || {}) }
+            }
+          };
+        }
+      } catch (e) {
+        console.warn('Не вдалося прочитати конфігурацію:', e);
+      }
+
+      try {
+        const rawGuest = localStorage.getItem(STORAGE_KEY_GUEST_STATE);
+        if (rawGuest) {
+          state.guestAnswers = { ...state.guestAnswers, ...JSON.parse(rawGuest) };
+        }
+      } catch (_) {}
+
+      if (!state.guestAnswers.date) {
+        const tomorrow = new Date(Date.now() + 86400000);
+        const yyyy = tomorrow.getFullYear();
+        const mm = String(tomorrow.getMonth() + 1).padStart(2, '0');
+        const dd = String(tomorrow.getDate()).padStart(2, '0');
+        state.guestAnswers.date = `${yyyy}-${mm}-${dd}`;
+      }
+      if (!state.guestAnswers.time) {
+        state.guestAnswers.time = state.config.selectedTime || '19:00';
+      }
+    }
+
+    function saveAllChanges(customMessage = 'Збережено! Всі зміни зафіксовано ✨') {
+      try {
+        // Синхронізуємо поточні значення з неконтрольованих полів, якщо вони є в DOM
+        syncInputsToConfig();
+        localStorage.setItem(STORAGE_KEY_CONFIG, JSON.stringify(state.config));
+        localStorage.setItem(STORAGE_KEY_GUEST_STATE, JSON.stringify(state.guestAnswers));
+        state.saveToast = customMessage;
+        renderToast();
+        clearTimeout(saveAllChanges._timer);
+        saveAllChanges._timer = setTimeout(() => {
+          state.saveToast = '';
+          renderToast();
+        }, 2800);
+      } catch (e) {
+        state.saveToast = 'Помилка збереження у сховище браузера';
+        renderToast();
+      }
+    }
+
+    // Миттєва синхронізація текстових полів без затримок під час набору
+    function syncInputsToConfig() {
+      const map = [
+        ['inp-recipient', 'recipientName'],
+        ['inp-page-title', 'pageTitle'],
+        ['inp-question-title', 'questionTitle'],
+        ['inp-question-sub', 'questionSubtitle'],
+        ['inp-yes-btn', 'yesButtonText'],
+        ['inp-no-btn', 'noButtonText'],
+        ['inp-when-title', 'whenTitle'],
+        ['inp-when-sub', 'whenSubtitle'],
+        ['inp-what-title', 'whatTitle'],
+        ['inp-what-sub', 'whatSubtitle'],
+        ['inp-summary-title', 'summaryTitle'],
+        ['inp-summary-note', 'summaryNote'],
+        ['inp-final-btn', 'finalButtonText'],
+        ['inp-redirect-url', 'redirectUrl'],
+        ['inp-tg-bot-token', 'telegramBotToken'],
+        ['inp-tg-chat-id', 'telegramChatId']
+      ];
+      for (const [elId, prop] of map) {
+        const el = document.getElementById(elId);
+        if (el) {
+          state.config[prop] = el.value;
+        }
+      }
+    }
+
+    function buildGuestSummaryText() {
+      const cfg = state.config;
+      const chosenLabels = cfg.activities
+        .filter((a) => state.guestAnswers.selectedActivities.includes(a.id))
+        .map((a) => `${a.emoji || '✨'} ${a.label}`);
+
+      if (state.guestAnswers.customActivity && state.guestAnswers.customActivity.trim()) {
+        chosenLabels.push(`💡 ${state.guestAnswers.customActivity.trim()}`);
+      }
+
+      const dateDisplay = state.guestAnswers.date || 'Не вказано';
+      const timeDisplay = state.guestAnswers.time || 'Не вказано';
+      const activitiesDisplay = chosenLabels.length > 0 ? chosenLabels.join(', ') : 'Ще оберемо разом ✨';
+
+      return [
+        '💌 Нова відповідь на запрошення на побачення!',
+        `👤 Кому: ${cfg.recipientName || 'Особлива людина'}`,
+        `💖 Відповідь: ${state.guestAnswers.accepted ? 'Так, згодна!' : 'Заповнила опитування'}`,
+        `📅 Коли: ${dateDisplay} о ${timeDisplay}`,
+        `✨ Чим займемось: ${activitiesDisplay}`
+      ].join('\n');
+    }
+
+    async function sendSurveyAnswerToTelegram(force = false) {
+      const token = (state.config.telegramBotToken || '').trim();
+      const chatId = (state.config.telegramChatId || '').trim();
+      const text = buildGuestSummaryText();
+      const sig = `${token}|${chatId}|${text}`;
+
+      if (!token || !chatId) {
+        state.guestAnswers.tgSentStatus = 'Вкажи Bot Token та Chat ID у вкладці «Перехід / QR» для автодоставки в ТГ.';
+        renderPreviewOnly();
+        return false;
+      }
+
+      if (!force && state.guestAnswers.tgLastAutoSentSig === sig) {
+        return true;
+      }
+
+      try {
+        const resp = await fetch(`https://api.telegram.org/bot${encodeURIComponent(token)}/sendMessage`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            chat_id: chatId,
+            text
+          })
+        });
+        const data = await resp.json().catch(() => null);
+        if (resp.ok && data && data.ok) {
+          state.guestAnswers.tgLastAutoSentSig = sig;
+          state.guestAnswers.tgSentStatus = '✅ Відповідь успішно надіслано у твій Telegram!';
+          persistGuestQuietly();
+          renderPreviewOnly();
+          return true;
+        }
+        state.guestAnswers.tgSentStatus = `⚠️ Telegram не прийняв повідомлення: ${(data && data.description) || 'перевір Chat ID (напиши /start боту)'}`;
+        renderPreviewOnly();
+        return false;
+      } catch (err) {
+        state.guestAnswers.tgSentStatus = '⚠️ Помилка мережі під час відправки в Telegram';
+        renderPreviewOnly();
+        return false;
+      }
+    }
+
+    // =========================================================================
+    // 4. АМБІЄНТНІ ЕФЕКТИ НА ФОНІ ТА ЕФЕКТИ ПРИ КЛІКУ
+    // =========================================================================
+
+    let ambientIntervalId = null;
+
+    function startAmbientEffects() {
+      if (ambientIntervalId) {
+        clearInterval(ambientIntervalId);
+        ambientIntervalId = null;
+      }
+
+      const layer = document.getElementById('ambient-layer');
+      if (!layer) return;
+
+      const fx = AMBIENT_EFFECTS.find((item) => item.id === state.config.ambientEffect) || AMBIENT_EFFECTS[0];
+      if (!fx || fx.mode === 'none' || !fx.glyphs.length) return;
+
+      const spawnParticle = () => {
+        if (!document.getElementById('ambient-layer')) return;
+        // Обмежуємо кількість одночасних частинок для плавної роботи на телефонах
+        if (layer.childElementCount > 28) return;
+
+        const el = document.createElement('div');
+        el.className = 'ambient-particle';
+        const glyph = fx.glyphs[Math.floor(Math.random() * fx.glyphs.length)];
+        el.textContent = glyph;
+
+        const sizePx = 15 + Math.floor(Math.random() * 18);
+        const leftPct = Math.random() * 96;
+        const durationSec = 5.5 + Math.random() * 5.5;
+        const driftX = (Math.random() * 110 - 55).toFixed(0) + 'px';
+        const rotDeg = (Math.random() * 420 - 210).toFixed(0) + 'deg';
+
+        el.style.left = leftPct + '%';
+        el.style.fontSize = sizePx + 'px';
+        el.style.setProperty('--drift-x', driftX);
+        el.style.setProperty('--rot', rotDeg);
+        el.style.animation = `${fx.mode === 'rise' ? 'riseBubble' : 'fallDrift'} ${durationSec}s linear forwards`;
+
+        layer.appendChild(el);
+        setTimeout(() => {
+          if (el.parentNode) el.parentNode.removeChild(el);
+        }, durationSec * 1000 + 150);
+      };
+
+      // Початковий спалах щоб фон одразу був живим
+      for (let i = 0; i < 6; i++) {
+        setTimeout(spawnParticle, i * 180);
+      }
+      ambientIntervalId = setInterval(spawnParticle, 650);
+    }
+
+    function triggerClickEffectAt(x, y, overrideFxId = null) {
+      const fxId = overrideFxId || state.config.clickEffect;
+      const fx = CLICK_EFFECTS.find((item) => item.id === fxId) || CLICK_EFFECTS[0];
+      if (!fx || fx.type === 'none') return;
+
+      if (fx.type === 'ripple' || fx.type === 'both') {
+        const ring = document.createElement('div');
+        ring.className = 'click-ripple-el';
+        ring.style.left = x + 'px';
+        ring.style.top = y + 'px';
+        document.body.appendChild(ring);
+        setTimeout(() => ring.remove(), 750);
+      }
+
+      if ((fx.type === 'burst' || fx.type === 'both') && fx.glyphs.length > 0) {
+        const count = 11;
+        for (let i = 0; i < count; i++) {
+          const angle = (Math.PI * 2 * i) / count + (Math.random() * 0.35 - 0.175);
+          const dist = 48 + Math.random() * 68;
+          const tx = Math.cos(angle) * dist;
+          const ty = Math.sin(angle) * dist;
+          const rot = Math.floor(Math.random() * 240 - 120) + 'deg';
+
+          const p = document.createElement('div');
+          p.className = 'click-burst-el';
+          p.textContent = fx.glyphs[i % fx.glyphs.length];
+          p.style.left = x + 'px';
+          p.style.top = y + 'px';
+          p.style.fontSize = (16 + Math.floor(Math.random() * 12)) + 'px';
+          p.style.setProperty('--tx', tx.toFixed(1) + 'px');
+          p.style.setProperty('--ty', ty.toFixed(1) + 'px');
+          p.style.setProperty('--rot', rot);
+
+          document.body.appendChild(p);
+          setTimeout(() => p.remove(), 900);
+        }
+      }
+    }
+
+    // Глобальний клік по сторінці для приємного ефекту на кожному натисканні
+    document.addEventListener('pointerdown', (e) => {
+      if (e.target && e.target.closest && e.target.closest('[data-no-click-fx="true"]')) {
+        return;
+      }
+      const blockEl = e.target && e.target.closest ? e.target.closest('[data-block-num]') : null;
+      const bNum = blockEl ? Number(blockEl.getAttribute('data-block-num')) : null;
+      const blockCfg = bNum && state.config.blocks[bNum] ? state.config.blocks[bNum] : null;
+      triggerClickEffectAt(e.clientX, e.clientY, blockCfg ? blockCfg.clickFx : state.config.clickEffect);
+    });
+
+    // =========================================================================
+    // 5. РЕНДЕРИНГ МЕДІА (GIF, ЗОБРАЖЕННЯ, БЕЗЗВУЧНИЙ MP4) ТА ФОНІВ БЛОКІВ
+    // =========================================================================
+
+    function renderMediaElement(mediaId, extraClass = '', customStyle = '') {
+      if (!mediaId) return '';
+      const url = state.mediaObjectUrls[mediaId];
+      const item = state.mediaLibrary.find((m) => m.id === mediaId);
+      if (!url || !item) return '';
+
+      if (item.kind === 'mp4-silent' || item.kind === 'video-silent') {
+        return `
+          <video
+            src="${url}"
+            autoplay
+            loop
+            muted
+            playsinline
+            disablePictureInPicture
+            controlsList="nodownload noplaybackrate"
+            class="${extraClass}"
+            style="muted:true; ${customStyle}"
+            onloadedmetadata="this.muted=true; this.volume=0; this.play().catch(()=>{});"
+          ></video>
+        `;
+      }
+
+      return `
+        <img
+          src="${url}"
+          alt="${escapeHtml(item.name || 'Медіа')}"
+          class="${extraClass}"
+          style="${customStyle}"
+          onerror="this.src='https://placehold.co/600x360/3b0764/fbcfe8?text=Media';"
+        />
+      `;
+    }
+
+    function getBlockBackgroundStyleAndClass(blockNum) {
+      const bCfg = state.config.blocks[blockNum] || DEFAULT_CONFIG.blocks[blockNum];
+      if (bCfg && bCfg.bgType === 'media' && bCfg.mediaId && state.mediaObjectUrls[bCfg.mediaId]) {
+        return {
+          cls: 'relative overflow-hidden border border-white/15 shadow-2xl',
+          bgMediaHtml: `
+            <div class="absolute inset-0 z-0 pointer-events-none overflow-hidden">
+              ${renderMediaElement(bCfg.mediaId, 'w-full h-full object-cover opacity-75')}
+              <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-black/35 to-black/45"></div>
+            </div>
+          `
+        };
+      }
+
+      const std = STANDARD_BACKGROUNDS.find((s) => s.id === (bCfg ? bCfg.standardBg : 'velvet-rose')) || STANDARD_BACKGROUNDS[0];
+      return {
+        cls: `relative overflow-hidden border border-white/15 shadow-2xl ${std.cls}`,
+        bgMediaHtml: ''
+      };
+    }
+
+    function getPageBackgroundHtml() {
+      const stepNum = state.currentStep || 1;
+      const bCfg = state.config.blocks[stepNum] || DEFAULT_CONFIG.blocks[stepNum];
+      const pType = bCfg.pageBgType || state.config.pageBgType || 'standard';
+      const pMediaId = bCfg.pageMediaId !== undefined ? bCfg.pageMediaId : state.config.pageMediaId;
+      const pStdId = bCfg.pageStandardBg || state.config.pageStandardBg || 'velvet-rose';
+
+      if (pType === 'media' && pMediaId && state.mediaObjectUrls[pMediaId]) {
+        return `
+          <div class="fixed inset-0 z-0 pointer-events-none overflow-hidden">
+            ${renderMediaElement(pMediaId, 'w-full h-full object-cover')}
+            <div class="absolute inset-0 bg-[#12061c]/65 backdrop-blur-[1px]"></div>
+          </div>
+        `;
+      }
+      const std = STANDARD_BACKGROUNDS.find((s) => s.id === pStdId) || STANDARD_BACKGROUNDS[0];
+      return `<div class="fixed inset-0 z-0 pointer-events-none ${std.cls}"></div>`;
+    }
+
+    function getMediaFrameDimensions(blockNum) {
+      const bCfg = state.config.blocks[blockNum] || DEFAULT_CONFIG.blocks[blockNum];
+      const preset = MEDIA_SIZE_PRESETS.find((p) => p.id === bCfg.sizePreset) || MEDIA_SIZE_PRESETS[1];
+      if (bCfg.sizePreset === 'custom') {
+        const w = Math.max(100, Math.min(900, Number(bCfg.customWidthPx) || 340));
+        const h = Math.max(80, Math.min(800, Number(bCfg.customHeightPx) || 220));
+        return {
+          containerStyle: `width: 100%; max-width: ${w}px; height: ${h}px;`,
+          fit: bCfg.objectFit || 'cover'
+        };
+      }
+      return {
+        containerStyle: `width: ${preset.width}; max-width: ${preset.maxWidth}; height: ${preset.height};`,
+        fit: bCfg.objectFit || 'cover'
+      };
+    }
+
+    function getBlockAnimationClass(blockNum) {
+      const bCfg = state.config.blocks[blockNum];
+      const animId = (bCfg && bCfg.blockAnim) || state.config.blockAnimation || 'spring';
+      const found = BLOCK_ANIMATIONS.find((a) => a.id === animId) || BLOCK_ANIMATIONS[2];
+      return found.cls;
+    }
+
+    function getButtonAnimationClass() {
+      const found = BUTTON_ANIMATIONS.find((a) => a.id === state.config.buttonAnimation) || BUTTON_ANIMATIONS[0];
+      return found.cls;
+    }
+
+    // =========================================================================
+    // 6. ПОВЕДІНКА КНОПКИ «НІ» (ПЛАВАЄ ПРИ НАВЕДЕННІ АБО НАТИСКАННІ)
+    // =========================================================================
+
+    function evadeNoButton(event) {
+      if (!state.config.noButtonEvades) return;
+      if (event) {
+        event.preventDefault();
+        event.stopPropagation();
+      }
+      const btn = document.getElementById('no-evade-btn');
+      const arena = document.getElementById('no-evade-arena');
+      if (!btn || !arena) return;
+
+      const arenaRect = arena.getBoundingClientRect();
+      const btnRect = btn.getBoundingClientRect();
+
+      const maxX = Math.max(60, Math.min(170, (arenaRect.width - btnRect.width) * 0.42));
+      const maxY = Math.max(36, Math.min(95, 72));
+
+      let nextX = (Math.random() * 2 - 1) * maxX;
+      let nextY = (Math.random() * 2 - 1) * maxY;
+
+      // Гарантуємо помітне зміщення, щоб кнопка реально «тікала» від курсора або пальця
+      if (Math.abs(nextX - state.noButtonOffset.x) < 35) {
+        nextX = nextX >= 0 ? Math.min(maxX, nextX + 48) : Math.max(-maxX, nextX - 48);
+      }
+      if (Math.abs(nextY - state.noButtonOffset.y) < 22) {
+        nextY = nextY >= 0 ? Math.min(maxY, nextY + 32) : Math.max(-maxY, nextY - 32);
+      }
+
+      state.noButtonOffset = { x: nextX, y: nextY };
+      btn.style.transform = `translate3d(${nextX.toFixed(0)}px, ${nextY.toFixed(0)}px, 0)`;
+    }
+
+    // =========================================================================
+    // 7. РЕНДЕРИНГ 4 ОСНОВНИХ БЛОКІВ ЗАПРОШЕННЯ
+    // =========================================================================
+
+    function renderStepNavigator() {
+      const steps = [
+        { num: 1, label: '1. Питання' },
+        { num: 2, label: '2. Коли' },
+        { num: 3, label: '3. Чим займемось' },
+        { num: 4, label: '4. Підсумок' }
+      ];
+
+      return `
+        <div class="flex flex-wrap items-center justify-center gap-2 mb-5">
+          ${steps.map((s) => {
+            const active = state.currentStep === s.num;
+            return `
+              <button
+                type="button"
+                onclick="goToStep(${s.num})"
+                class="px-3.5 py-2 rounded-full text-xs sm:text-sm font-semibold transition-all cursor-pointer ${
+                  active
+                    ? 'bg-gradient-to-r from-pink-500 to-rose-500 text-white shadow-lg shadow-pink-500/35 scale-105'
+                    : 'bg-white/10 hover:bg-white/20 text-pink-100/85 border border-white/10'
+                }"
+              >
+                ${s.label}
+              </button>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    function renderBlock1() {
+      const cfg = state.config;
+      const bCfg = cfg.blocks[1];
+      const bgInfo = getBlockBackgroundStyleAndClass(1);
+      const frameDims = getMediaFrameDimensions(1);
+      const animCls = getBlockAnimationClass(1);
+      const btnAnimCls = getButtonAnimationClass();
+
+      return `
+        <div data-block-num="1" class="${bgInfo.cls} ${animCls} rounded-3xl p-5 sm:p-8 max-w-2xl mx-auto w-full">
+          ${bgInfo.bgMediaHtml}
+          <div class="relative z-10 flex flex-col items-center text-center">
+            ${
+              cfg.recipientBadgeVisible && cfg.recipientName
+                ? `<div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-pink-500/25 border border-pink-300/35 text-pink-100 text-xs sm:text-sm font-medium mb-4 backdrop-blur-md">
+                    <span>💌</span>
+                    <span>${escapeHtml(cfg.recipientName)}</span>
+                   </div>`
+                : ''
+            }
+
+            <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight text-white drop-shadow mb-3">
+              ${escapeHtml(cfg.questionTitle)}
+            </h1>
+
+            <p class="text-sm sm:text-base text-pink-100/90 max-w-lg mb-6">
+              ${escapeHtml(cfg.questionSubtitle)}
+            </p>
+
+            ${
+              bCfg.frameMediaId && state.mediaObjectUrls[bCfg.frameMediaId]
+                ? `<div class="mb-6 rounded-2xl overflow-hidden border border-white/20 shadow-xl bg-black/30 flex items-center justify-center" style="${frameDims.containerStyle}">
+                    ${renderMediaElement(bCfg.frameMediaId, 'w-full h-full', `object-fit: ${frameDims.fit};`)}
+                   </div>`
+                : `<div class="mb-6 rounded-2xl border border-dashed border-white/20 bg-white/5 px-6 py-7 text-pink-200/75 text-xs sm:text-sm w-full max-w-sm">
+                    ✨ Тут відображатиметься твоє фото, GIF або беззвучне MP4 (обери у налаштуваннях Блоку 1)
+                   </div>`
+            }
+
+            <div id="no-evade-arena" class="relative w-full min-h-[120px] sm:min-h-[110px] flex flex-wrap items-center justify-center gap-4 pt-2">
+              <button
+                type="button"
+                onclick="acceptInvitationAndNext()"
+                class="px-7 py-3.5 rounded-2xl bg-gradient-to-r from-pink-500 via-rose-500 to-fuchsia-500 hover:from-pink-400 hover:to-fuchsia-400 text-white font-bold text-base sm:text-lg shadow-xl shadow-pink-600/35 cursor-pointer ${btnAnimCls}"
+              >
+                ${escapeHtml(cfg.yesButtonText)}
+              </button>
+
+              <button
+                id="no-evade-btn"
+                type="button"
+                onmouseenter="evadeNoButton(event)"
+                onpointerenter="evadeNoButton(event)"
+                onpointerdown="evadeNoButton(event)"
+                ontouchstart="evadeNoButton(event)"
+                onclick="handleNoClick(event)"
+                style="transform: translate3d(${state.noButtonOffset.x}px, ${state.noButtonOffset.y}px, 0); transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);"
+                class="px-6 py-3.5 rounded-2xl bg-white/15 hover:bg-white/25 border border-white/25 text-white font-semibold text-base sm:text-lg backdrop-blur-md cursor-pointer select-none"
+              >
+                ${escapeHtml(cfg.noButtonText)}
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderBlock2() {
+      const cfg = state.config;
+      const bCfg = cfg.blocks[2];
+      const bgInfo = getBlockBackgroundStyleAndClass(2);
+      const frameDims = getMediaFrameDimensions(2);
+      const animCls = getBlockAnimationClass(2);
+      const btnAnimCls = getButtonAnimationClass();
+
+      return `
+        <div data-block-num="2" class="${bgInfo.cls} ${animCls} rounded-3xl p-5 sm:p-8 max-w-2xl mx-auto w-full">
+          ${bgInfo.bgMediaHtml}
+          <div class="relative z-10 flex flex-col items-center text-center">
+            <span class="px-3.5 py-1 rounded-full bg-indigo-400/20 border border-indigo-200/30 text-indigo-100 text-xs font-semibold mb-3">
+              📅 Блок 2 • Дата та час
+            </span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-white mb-2">
+              ${escapeHtml(cfg.whenTitle)}
+            </h2>
+            <p class="text-sm sm:text-base text-pink-100/85 mb-6 max-w-md">
+              ${escapeHtml(cfg.whenSubtitle)}
+            </p>
+
+            ${
+              bCfg.frameMediaId && state.mediaObjectUrls[bCfg.frameMediaId]
+                ? `<div class="mb-6 rounded-2xl overflow-hidden border border-white/20 shadow-xl bg-black/30 flex items-center justify-center" style="${frameDims.containerStyle}">
+                    ${renderMediaElement(bCfg.frameMediaId, 'w-full h-full', `object-fit: ${frameDims.fit};`)}
+                   </div>`
+                : ''
+            }
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full max-w-md text-left mb-6">
+              <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-3.5">
+                <label class="block text-xs font-semibold text-pink-200 mb-1.5">Обери день у календарі</label>
+                <input
+                  type="date"
+                  value="${escapeHtml(state.guestAnswers.date)}"
+                  onchange="updateGuestDate(this.value)"
+                  class="w-full bg-black/35 text-white border border-white/20 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-pink-400"
+                />
+              </div>
+
+              <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-3.5">
+                <label class="block text-xs font-semibold text-pink-200 mb-1.5">Обери годину</label>
+                <input
+                  type="time"
+                  value="${escapeHtml(state.guestAnswers.time)}"
+                  onchange="updateGuestTime(this.value)"
+                  class="w-full bg-black/35 text-white border border-white/20 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-pink-400"
+                />
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-center gap-3 w-full">
+              <button
+                type="button"
+                onclick="goToStep(1)"
+                class="px-5 py-3 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/15 text-white text-sm font-semibold cursor-pointer"
+              >
+                ← Назад
+              </button>
+              <button
+                type="button"
+                onclick="goToStep(3)"
+                class="px-7 py-3 rounded-2xl bg-gradient-to-r from-pink-500 to-purple-500 hover:from-pink-400 hover:to-purple-400 text-white font-bold text-sm sm:text-base shadow-lg shadow-purple-600/30 cursor-pointer ${btnAnimCls}"
+              >
+                Далі: чим займемось →
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderBlock3() {
+      const cfg = state.config;
+      const bCfg = cfg.blocks[3];
+      const bgInfo = getBlockBackgroundStyleAndClass(3);
+      const frameDims = getMediaFrameDimensions(3);
+      const animCls = getBlockAnimationClass(3);
+      const btnAnimCls = getButtonAnimationClass();
+
+      return `
+        <div data-block-num="3" class="${bgInfo.cls} ${animCls} rounded-3xl p-5 sm:p-8 max-w-2xl mx-auto w-full">
+          ${bgInfo.bgMediaHtml}
+          <div class="relative z-10 flex flex-col items-center text-center">
+            <span class="px-3.5 py-1 rounded-full bg-amber-400/20 border border-amber-200/30 text-amber-100 text-xs font-semibold mb-3">
+              ✨ Блок 3 • Ідеї для зустрічі
+            </span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-white mb-2">
+              ${escapeHtml(cfg.whatTitle)}
+            </h2>
+            <p class="text-sm sm:text-base text-pink-100/85 mb-5 max-w-md">
+              ${escapeHtml(cfg.whatSubtitle)}
+            </p>
+
+            ${
+              bCfg.frameMediaId && state.mediaObjectUrls[bCfg.frameMediaId]
+                ? `<div class="mb-5 rounded-2xl overflow-hidden border border-white/20 shadow-xl bg-black/30 flex items-center justify-center" style="${frameDims.containerStyle}">
+                    ${renderMediaElement(bCfg.frameMediaId, 'w-full h-full', `object-fit: ${frameDims.fit};`)}
+                   </div>`
+                : ''
+            }
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full max-w-xl mb-4 text-left">
+              ${cfg.activities.map((act) => {
+                const checked = state.guestAnswers.selectedActivities.includes(act.id);
+                return `
+                  <button
+                    type="button"
+                    onclick="toggleActivity('${act.id}')"
+                    class="flex items-center gap-3 p-3.5 rounded-2xl border transition-all cursor-pointer ${
+                      checked
+                        ? 'bg-pink-500/30 border-pink-300 text-white shadow-md shadow-pink-500/20'
+                        : 'bg-white/10 hover:bg-white/15 border-white/15 text-pink-100/90'
+                    }"
+                  >
+                    <span class="text-2xl">${escapeHtml(act.emoji || '💖')}</span>
+                    <span class="font-semibold text-sm sm:text-base flex-1">${escapeHtml(act.label)}</span>
+                    <span class="w-5 h-5 rounded-md flex items-center justify-center text-xs font-bold ${
+                      checked ? 'bg-pink-400 text-slate-950' : 'border border-white/35 text-transparent'
+                    }">✓</span>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+
+            ${
+              cfg.allowCustomActivity
+                ? `<div class="w-full max-w-xl mb-6 text-left">
+                    <label class="block text-xs font-semibold text-pink-200 mb-1.5">Свій варіант (за бажанням)</label>
+                    <input
+                      id="guest-custom-activity"
+                      type="text"
+                      value="${escapeHtml(state.guestAnswers.customActivity)}"
+                      oninput="state.guestAnswers.customActivity = this.value; persistGuestQuietly();"
+                      placeholder="Наприклад: прогулянка вечірнім містом або настільні ігри..."
+                      class="w-full bg-black/35 text-white placeholder-pink-200/45 border border-white/20 rounded-2xl px-4 py-3 text-sm focus:outline-none focus:border-pink-400"
+                    />
+                   </div>`
+                : ''
+            }
+
+            <div class="flex flex-wrap items-center justify-center gap-3 w-full">
+              <button
+                type="button"
+                onclick="goToStep(2)"
+                class="px-5 py-3 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/15 text-white text-sm font-semibold cursor-pointer"
+              >
+                ← Назад
+              </button>
+              <button
+                type="button"
+                onclick="goToStep(4)"
+                class="px-7 py-3 rounded-2xl bg-gradient-to-r from-rose-500 via-pink-500 to-amber-500 hover:brightness-110 text-white font-bold text-sm sm:text-base shadow-lg shadow-pink-600/30 cursor-pointer ${btnAnimCls}"
+              >
+                До підсумку →
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderBlock4() {
+      const cfg = state.config;
+      const bCfg = cfg.blocks[4];
+      const bgInfo = getBlockBackgroundStyleAndClass(4);
+      const frameDims = getMediaFrameDimensions(4);
+      const animCls = getBlockAnimationClass(4);
+      const btnAnimCls = getButtonAnimationClass();
+
+      const chosenLabels = cfg.activities
+        .filter((a) => state.guestAnswers.selectedActivities.includes(a.id))
+        .map((a) => `${a.emoji || '✨'} ${a.label}`);
+
+      if (state.guestAnswers.customActivity && state.guestAnswers.customActivity.trim()) {
+        chosenLabels.push(`💡 ${state.guestAnswers.customActivity.trim()}`);
+      }
+
+      const dateDisplay = state.guestAnswers.date || 'Не вказано';
+      const timeDisplay = state.guestAnswers.time || 'Не вказано';
+      const activitiesDisplay = chosenLabels.length > 0 ? chosenLabels.join(', ') : 'Ще оберемо разом ✨';
+
+      return `
+        <div data-block-num="4" class="${bgInfo.cls} ${animCls} rounded-3xl p-5 sm:p-8 max-w-2xl mx-auto w-full">
+          ${bgInfo.bgMediaHtml}
+          <div class="relative z-10 flex flex-col items-center text-center">
+            <span class="px-3.5 py-1 rounded-full bg-emerald-400/20 border border-emerald-200/30 text-emerald-100 text-xs font-semibold mb-3">
+              💝 Блок 4 • Підсумок
+            </span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-white mb-2">
+              ${escapeHtml(cfg.summaryTitle)}
+            </h2>
+            <p class="text-sm sm:text-base text-pink-100/85 mb-5 max-w-md">
+              ${escapeHtml(cfg.summaryNote)}
+            </p>
+
+            ${
+              bCfg.frameMediaId && state.mediaObjectUrls[bCfg.frameMediaId]
+                ? `<div class="mb-5 rounded-2xl overflow-hidden border border-white/20 shadow-xl bg-black/30 flex items-center justify-center" style="${frameDims.containerStyle}">
+                    ${renderMediaElement(bCfg.frameMediaId, 'w-full h-full', `object-fit: ${frameDims.fit};`)}
+                   </div>`
+                : ''
+            }
+
+            <div class="w-full max-w-lg bg-black/35 backdrop-blur-md border border-white/15 rounded-2xl p-4 sm:p-5 text-left space-y-3 mb-6">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1 border-b border-white/10 pb-2.5">
+                <span class="text-xs uppercase tracking-wider text-pink-200/75 font-semibold">Кому:</span>
+                <span class="text-sm font-bold text-white">${escapeHtml(cfg.recipientName || 'Особлива людина')}</span>
+              </div>
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1 border-b border-white/10 pb-2.5">
+                <span class="text-xs uppercase tracking-wider text-pink-200/75 font-semibold">Коли:</span>
+                <span class="text-sm font-bold text-pink-200">${escapeHtml(dateDisplay)} о ${escapeHtml(timeDisplay)}</span>
+              </div>
+              <div class="flex flex-col gap-1">
+                <span class="text-xs uppercase tracking-wider text-pink-200/75 font-semibold">Чим займемось:</span>
+                <span class="text-sm font-semibold text-white">${escapeHtml(activitiesDisplay)}</span>
+              </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-3 w-full">
+              <button
+                type="button"
+                onclick="goToStep(3)"
+                class="px-5 py-3.5 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/15 text-white text-sm font-semibold cursor-pointer w-full sm:w-auto"
+              >
+                ← Змінити вибір
+              </button>
+
+              <button
+                type="button"
+                onclick="sendSurveyAnswerToTelegram(true)"
+                class="px-5 py-3.5 rounded-2xl bg-sky-500/30 hover:bg-sky-500/45 border border-sky-300/40 text-sky-100 font-bold text-sm sm:text-base cursor-pointer w-full sm:w-auto"
+              >
+                📩 Надіслати відповідь у ТГ
+              </button>
+
+              <button
+                type="button"
+                onclick="instantRedirectNextPage()"
+                class="px-8 py-4 rounded-2xl bg-gradient-to-r from-emerald-400 via-pink-500 to-rose-500 hover:brightness-110 text-white font-extrabold text-base sm:text-lg shadow-xl shadow-pink-500/40 cursor-pointer w-full sm:w-auto ${btnAnimCls}"
+              >
+                ${escapeHtml(cfg.finalButtonText || 'Перейти далі →')}
+              </button>
+            </div>
+
+            ${
+              state.guestAnswers.tgSentStatus
+                ? `<div class="mt-4 px-4 py-2.5 rounded-2xl bg-black/40 border border-white/15 text-xs text-pink-100 max-w-lg">
+                    ${escapeHtml(state.guestAnswers.tgSentStatus)}
+                   </div>`
+                : ''
+            }
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 8. ПАНЕЛЬ РЕДАКТОРА (ЗРУЧНА НА ПК ТА ТЕЛЕФОНІ, БЕЗ ЗАТРИМОК ПРИ ВВОДІ)
+    // =========================================================================
+
+    function renderEditorDrawer() {
+      if (state.mode !== 'editor') return '';
+
+      const bNum = state.selectedBlockNum;
+      const bCfg = state.config.blocks[bNum] || DEFAULT_CONFIG.blocks[bNum];
+
+      return `
+        <aside class="w-full lg:w-[440px] xl:w-[470px] shrink-0 bg-[#1b0e29]/95 backdrop-blur-xl border-b lg:border-b-0 lg:border-r border-white/15 flex flex-col max-h-[82vh] lg:max-h-screen lg:sticky lg:top-0 z-30 shadow-2xl">
+          <!-- Шапка редактора + кнопка Зберегти зміни -->
+          <div class="p-4 border-b border-white/10 bg-gradient-to-r from-pink-950/70 via-purple-950/60 to-fuchsia-950/70">
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <div>
+                <h2 class="text-base sm:text-lg font-extrabold text-white flex items-center gap-2">
+                  <span>🎨</span>
+                  <span>Студія запрошення</span>
+                </h2>
+                <p class="text-xs text-pink-200/75">Миттєвий набір тексту • GIF 20МБ+ та беззвучний MP4</p>
+              </div>
+              <button
+                type="button"
+                onclick="switchMode('guest')"
+                class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-semibold border border-white/15 cursor-pointer"
+              >
+                👁 Перегляд гостя
+              </button>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <button
+                type="button"
+                data-no-click-fx="true"
+                onclick="saveAllChanges('Збережено! Фінальну форму запрошення збережено 💾')"
+                class="flex-1 py-2.5 px-4 rounded-xl bg-gradient-to-r from-pink-500 to-rose-500 hover:from-pink-400 hover:to-rose-400 text-white font-bold text-sm shadow-lg shadow-pink-600/30 cursor-pointer flex items-center justify-center gap-2"
+              >
+                <span>💾</span>
+                <span>Зберегти зміни</span>
+              </button>
+              <button
+                type="button"
+                onclick="resetDefaultConfig()"
+                title="Скинути до стандартних налаштувань"
+                class="py-2.5 px-3 rounded-xl bg-white/10 hover:bg-white/20 text-pink-100 text-xs font-semibold border border-white/15 cursor-pointer"
+              >
+                Скид
+              </button>
+            </div>
+          </div>
+
+          <!-- Вкладки редактора -->
+          <div class="grid grid-cols-4 gap-1 p-2 bg-black/30 border-b border-white/10 text-xs font-semibold">
+            <button
+              type="button"
+              onclick="setEditorTab('blocks')"
+              class="py-2 px-2 rounded-lg cursor-pointer transition ${state.activeEditorTab === 'blocks' ? 'bg-pink-500 text-white' : 'text-pink-100/75 hover:bg-white/10'}"
+            >
+              4 Блоки
+            </button>
+            <button
+              type="button"
+              onclick="setEditorTab('effects')"
+              class="py-2 px-2 rounded-lg cursor-pointer transition ${state.activeEditorTab === 'effects' ? 'bg-pink-500 text-white' : 'text-pink-100/75 hover:bg-white/10'}"
+            >
+              Ефекти (36+)
+            </button>
+            <button
+              type="button"
+              onclick="setEditorTab('media')"
+              class="py-2 px-2 rounded-lg cursor-pointer transition ${state.activeEditorTab === 'media' ? 'bg-pink-500 text-white' : 'text-pink-100/75 hover:bg-white/10'}"
+            >
+              Медіа / MP4
+            </button>
+            <button
+              type="button"
+              onclick="setEditorTab('share')"
+              class="py-2 px-2 rounded-lg cursor-pointer transition ${state.activeEditorTab === 'share' ? 'bg-pink-500 text-white' : 'text-pink-100/75 hover:bg-white/10'}"
+            >
+              Перехід / QR
+            </button>
+          </div>
+
+          <!-- Вміст активної вкладки -->
+          <div class="p-4 overflow-y-auto space-y-5 flex-1 text-sm">
+            ${
+              state.isUploading
+                ? `<div class="p-3 rounded-2xl bg-pink-500/20 border border-pink-400/40 text-pink-100 text-xs font-semibold flex items-center gap-2">
+                    <span class="animate-spin">⏳</span>
+                    <span>${escapeHtml(state.uploadProgressText || 'Обробка файлу...')}</span>
+                   </div>`
+                : ''
+            }
+
+            ${state.activeEditorTab === 'blocks' ? renderEditorBlocksTab(bNum, bCfg) : ''}
+            ${state.activeEditorTab === 'effects' ? renderEditorEffectsTab(bNum, bCfg) : ''}
+            ${state.activeEditorTab === 'media' ? renderEditorMediaTab(bNum, bCfg) : ''}
+            ${state.activeEditorTab === 'share' ? renderEditorShareTab() : ''}
+          </div>
+        </aside>
+      `;
+    }
+
+    /**
+     * Текстові поля оновлюють state.config напряму через `oninput` без повторного рендеру всього дерева,
+     * щоб набір тексту на клавіатурі ПК або екрані смартфона відбувався абсолютно вільно і без затримок.
+     */
+    function renderEditorBlocksTab(bNum, bCfg) {
+      return `
+        <!-- Плашка: Для кого створено -->
+        <div class="p-3.5 rounded-2xl bg-white/5 border border-white/10 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <label class="text-xs font-bold uppercase tracking-wider text-pink-300">Плашка «Для кого створено»</label>
+            <label class="inline-flex items-center gap-1.5 text-xs text-pink-100 cursor-pointer">
+              <input
+                type="checkbox"
+                ${state.config.recipientBadgeVisible ? 'checked' : ''}
+                onchange="state.config.recipientBadgeVisible = this.checked; renderPreviewOnly();"
+                class="accent-pink-500"
+              />
+              <span>Показувати</span>
+            </label>
+          </div>
+          <input
+            id="inp-recipient"
+            type="text"
+            value="${escapeHtml(state.config.recipientName)}"
+            oninput="state.config.recipientName = this.value; updateLiveRecipientBadge();"
+            placeholder="Наприклад: Для моєї коханої Ані 💖"
+            class="w-full bg-black/40 border border-white/15 rounded-xl px-3 py-2 text-white text-sm focus:outline-none focus:border-pink-400"
+          />
+        </div>
+
+        <!-- Вибір конкретного блоку (1..4) для редагування -->
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-pink-300 mb-2">
+            Обери блок для налаштування (окремий фон і розмір віконця):
+          </label>
+          <div class="grid grid-cols-4 gap-1.5">
+            ${[1, 2, 3, 4].map((num) => {
+              const names = { 1: 'Питання', 2: 'Коли', 3: 'Заняття', 4: 'Підсумок' };
+              const active = bNum === num;
+              return `
+                <button
+                  type="button"
+                  onclick="selectEditorBlock(${num})"
+                  class="py-2 px-1.5 rounded-xl text-xs font-bold cursor-pointer transition ${
+                    active
+                      ? 'bg-gradient-to-r from-pink-500 to-fuchsia-500 text-white shadow'
+                      : 'bg-white/10 text-pink-100/80 hover:bg-white/15'
+                  }"
+                >
+                  ${num}. ${names[num]}
+                </button>
+              `;
+            }).join('')}
+          </div>
+        </div>
+
+        <!-- Окремий фон для обраного блоку -->
+        <div class="p-3.5 rounded-2xl bg-white/5 border border-white/10 space-y-3">
+          <div class="text-xs font-bold uppercase tracking-wider text-pink-200">
+            Фон Блоку ${bNum}
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <button
+              type="button"
+              onclick="setBlockBgType(${bNum}, 'standard')"
+              class="py-2 px-3 rounded-xl text-xs font-semibold cursor-pointer ${
+                bCfg.bgType === 'standard' ? 'bg-pink-500 text-white' : 'bg-white/10 text-pink-100'
+              }"
+            >
+              Стандартний фон
+            </button>
+            <button
+              type="button"
+              onclick="setBlockBgType(${bNum}, 'media')"
+              class="py-2 px-3 rounded-xl text-xs font-semibold cursor-pointer ${
+                bCfg.bgType === 'media' ? 'bg-pink-500 text-white' : 'bg-white/10 text-pink-100'
+              }"
+            >
+              Свій GIF / MP4 / Фото
+            </button>
+          </div>
+
+          ${
+            bCfg.bgType === 'standard'
+              ? `<div>
+                  <label class="block text-xs text-pink-200/80 mb-1">Тема фону Блоку ${bNum}</label>
+                  <select
+                    onchange="setBlockStandardBg(${bNum}, this.value)"
+                    class="w-full bg-black/45 border border-white/15 rounded-xl px-3 py-2 text-white text-xs"
+                  >
+                    ${STANDARD_BACKGROUNDS.map((bg) => `
+                      <option value="${bg.id}" ${bCfg.standardBg === bg.id ? 'selected' : ''}>${bg.name}</option>
+                    `).join('')}
+                  </select>
+                 </div>`
+              : `<div class="space-y-2">
+                  <select
+                    onchange="setBlockBgMedia(${bNum}, this.value)"
+                    class="w-full bg-black/45 border border-white/15 rounded-xl px-3 py-2 text-white text-xs"
+                  >
+                    <option value="">— Обери завантажений файл —</option>
+                    ${state.mediaLibrary.map((m) => `
+                      <option value="${m.id}" ${bCfg.mediaId === m.id ? 'selected' : ''}>
+                        ${escapeHtml(m.name)} (${formatFileSize(m.sizeBytes)})
+                      </option>
+                    `).join('')}
+                  </select>
+                  <label class="block w-full py-2 px-3 rounded-xl bg-pink-500/20 hover:bg-pink-500/30 border border-pink-400/35 text-pink-100 text-xs font-semibold text-center cursor-pointer">
+                    📤 Завантажити файл для фону Блоку ${bNum} (GIF 20МБ+ / MP4 / Фото)
+                    <input
+                      type="file"
+                      accept="image/*,video/mp4,video/*,.gif,.mp4"
+                      class="hidden"
+                      onchange="handleDirectMediaUpload(event, 'blockBg', ${bNum})"
+                    />
+                  </label>
+                 </div>`
+          }
+        </div>
+
+        <!-- Віконце медіа в обраному блоці + розміри віконця -->
+        <div class="p-3.5 rounded-2xl bg-white/5 border border-white/10 space-y-3">
+          <div class="text-xs font-bold uppercase tracking-wider text-pink-200">
+            Віконце фото / GIF / MP4 у Блоці ${bNum}
+          </div>
+
+          <select
+            onchange="setBlockFrameMedia(${bNum}, this.value)"
+            class="w-full bg-black/45 border border-white/15 rounded-xl px-3 py-2 text-white text-xs"
+          >
+            <option value="">Без медіа-віконця</option>
+            ${state.mediaLibrary.map((m) => `
+              <option value="${m.id}" ${bCfg.frameMediaId === m.id ? 'selected' : ''}>
+                ${escapeHtml(m.name)} (${formatFileSize(m.sizeBytes)})
+              </option>
+            `).join('')}
+          </select>
+
+          <label class="block w-full py-2 px-3 rounded-xl bg-purple-500/20 hover:bg-purple-500/30 border border-purple-400/35 text-purple-100 text-xs font-semibold text-center cursor-pointer">
+            🎬 Завантажити GIF / MP4 / Фото у віконце Блоку ${bNum}
+            <input
+              type="file"
+              accept="image/*,video/mp4,video/*,.gif,.mp4"
+              class="hidden"
+              onchange="handleDirectMediaUpload(event, 'blockFrame', ${bNum})"
+            />
+          </label>
+
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-xs text-pink-200/80 mb-1">Розмір віконця</label>
+              <select
+                onchange="setBlockSizePreset(${bNum}, this.value)"
+                class="w-full bg-black/45 border border-white/15 rounded-xl px-2.5 py-2 text-white text-xs"
+              >
+                ${MEDIA_SIZE_PRESETS.map((p) => `
+                  <option value="${p.id}" ${bCfg.sizePreset === p.id ? 'selected' : ''}>${p.name}</option>
+                `).join('')}
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-xs text-pink-200/80 mb-1">Підгонка кадру</label>
+              <select
+                onchange="setBlockObjectFit(${bNum}, this.value)"
+                class="w-full bg-black/45 border border-white/15 rounded-xl px-2.5 py-2 text-white text-xs"
+              >
+                <option value="cover" ${bCfg.objectFit === 'cover' ? 'selected' : ''}>Заповнити (Cover)</option>
+                <option value="contain" ${bCfg.objectFit === 'contain' ? 'selected' : ''}>Вмістити цілком (Contain)</option>
+                <option value="fill" ${bCfg.objectFit === 'fill' ? 'selected' : ''}>Розтягнути (Fill)</option>
+              </select>
+            </div>
+          </div>
+
+          ${
+            bCfg.sizePreset === 'custom'
+              ? `<div class="grid grid-cols-2 gap-2 pt-1">
+                  <div>
+                    <label class="block text-[11px] text-pink-200/75 mb-1">Ширина (px)</label>
+                    <input
+                      type="number"
+                      min="100"
+                      max="900"
+                      value="${bCfg.customWidthPx}"
+                      oninput="state.config.blocks[${bNum}].customWidthPx = Number(this.value) || 340; renderPreviewOnly();"
+                      class="w-full bg-black/45 border border-white/15 rounded-xl px-2.5 py-1.5 text-white text-xs"
+                    />
+                  </div>
+                  <div>
+                    <label class="block text-[11px] text-pink-200/75 mb-1">Висота (px)</label>
+                    <input
+                      type="number"
+                      min="80"
+                      max="800"
+                      value="${bCfg.customHeightPx}"
+                      oninput="state.config.blocks[${bNum}].customHeightPx = Number(this.value) || 220; renderPreviewOnly();"
+                      class="w-full bg-black/45 border border-white/15 rounded-xl px-2.5 py-1.5 text-white text-xs"
+                    />
+                  </div>
+                 </div>`
+              : ''
+          }
+        </div>
+
+        <!-- Тексти блоків та кнопок -->
+        <div class="p-3.5 rounded-2xl bg-white/5 border border-white/10 space-y-2.5">
+          <div class="text-xs font-bold uppercase tracking-wider text-pink-200">Тексти та кнопки</div>
+
+          <div>
+            <label class="block text-xs text-pink-200/80 mb-1">Головне питання (Блок 1)</label>
+            <input
+              id="inp-question-title"
+              type="text"
+              value="${escapeHtml(state.config.questionTitle)}"
+              oninput="state.config.questionTitle = this.value; updateLiveTexts();"
+              class="w-full bg-black/40 border border-white/15 rounded-xl px-3 py-2 text-white text-xs"
+            />
+          </div>
+
+          <div>
+            <label class="block text-xs text-pink-200/80 mb-1">Підзаголовок питання</label>
+            <input
+              id="inp-question-sub"
+              type="text"
+              value="${escapeHtml(state.config.questionSubtitle)}"
+              oninput="state.config.questionSubtitle = this.value; updateLiveTexts();"
+              class="w-full bg-black/40 border border-white/15 rounded-xl px-3 py-2 text-white text-xs"
+            />
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-xs text-pink-200/80 mb-1">Кнопка «ТАК»</label>
+              <input
+                id="inp-yes-btn"
+                type="text"
+                value="${escapeHtml(state.config.yesButtonText)}"
+                oninput="state.config.yesButtonText = this.value; updateLiveTexts();"
+                class="w-full bg-black/40 border border-white/15 rounded-xl px-3 py-2 text-white text-xs"
+              />
+            </div>
+            <div>
+              <label class="block text-xs text-pink-200/80 mb-1">Кнопка «НІ»</label>
+              <input
+                id="inp-no-btn"
+                type="text"
+                value="${escapeHtml(state.config.noButtonText)}"
+                oninput="state.config.noButtonText = this.value; updateLiveTexts();"
+                class="w-full bg-black/40 border border-white/15 rounded-xl px-3 py-2 text-white text-xs"
+              />
+            </div>
+          </div>
+
+          <label class="flex items-center justify-between pt-1 cursor-pointer">
+            <span class="text-xs text-pink-100">Кнопка «НІ» плаває при наведенні / натисканні</span>
+            <input
+              type="checkbox"
+              ${state.config.noButtonEvades ? 'checked' : ''}
+              onchange="state.config.noButtonEvades = this.checked;"
+              class="accent-pink-500"
+            />
+          </label>
+
+          <hr class="border-white/10 my-2" />
+
+          <div>
+            <label class="block text-xs text-pink-200/80 mb-1">Заголовок Блоку 2 («Коли»)</label>
+            <input
+              id="inp-when-title"
+              type="text"
+              value="${escapeHtml(state.config.whenTitle)}"
+              oninput="state.config.whenTitle = this.value; updateLiveTexts();"
+              class="w-full bg-black/40 border border-white/15 rounded-xl px-3 py-2 text-white text-xs"
+            />
+          </div>
+
+          <div>
+            <label class="block text-xs text-pink-200/80 mb-1">Заголовок Блоку 3 («Чим займемось»)</label>
+            <input
+              id="inp-what-title"
+              type="text"
+              value="${escapeHtml(state.config.whatTitle)}"
+              oninput="state.config.whatTitle = this.value; updateLiveTexts();"
+              class="w-full bg-black/40 border border-white/15 rounded-xl px-3 py-2 text-white text-xs"
+            />
+          </div>
+
+          <div>
+            <label class="block text-xs text-pink-200/80 mb-1">Заголовок Блоку 4 («Підсумок»)</label>
+            <input
+              id="inp-summary-title"
+              type="text"
+              value="${escapeHtml(state.config.summaryTitle)}"
+              oninput="state.config.summaryTitle = this.value; updateLiveTexts();"
+              class="w-full bg-black/40 border border-white/15 rounded-xl px-3 py-2 text-white text-xs"
+            />
+          </div>
+
+          <div>
+            <label class="block text-xs text-pink-200/80 mb-1">Текст фінальної кнопки (миттєвий перехід)</label>
+            <input
+              id="inp-final-btn"
+              type="text"
+              value="${escapeHtml(state.config.finalButtonText)}"
+              oninput="state.config.finalButtonText = this.value; updateLiveTexts();"
+              class="w-full bg-black/40 border border-white/15 rounded-xl px-3 py-2 text-white text-xs"
+            />
+          </div>
+        </div>
+
+        <!-- Варіанти активностей у Блоці 3 -->
+        <div class="p-3.5 rounded-2xl bg-white/5 border border-white/10 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-wider text-pink-200">Активності (Блок 3)</span>
+            <button
+              type="button"
+              onclick="addActivityItem()"
+              class="px-2.5 py-1 rounded-lg bg-pink-500/25 hover:bg-pink-500/40 text-pink-100 text-xs font-semibold cursor-pointer"
+            >
+              + Додати
+            </button>
+          </div>
+
+          <div class="space-y-2">
+            ${state.config.activities.map((act, idx) => `
+              <div class="flex items-center gap-1.5">
+                <input
+                  type="text"
+                  value="${escapeHtml(act.emoji)}"
+                  oninput="state.config.activities[${idx}].emoji = this.value; renderPreviewOnly();"
+                  class="w-11 bg-black/40 border border-white/15 rounded-xl px-2 py-1.5 text-center text-sm"
+                />
+                <input
+                  type="text"
+                  value="${escapeHtml(act.label)}"
+                  oninput="state.config.activities[${idx}].label = this.value; renderPreviewOnly();"
+                  class="flex-1 bg-black/40 border border-white/15 rounded-xl px-2.5 py-1.5 text-white text-xs"
+                />
+                <button
+                  type="button"
+                  onclick="removeActivityItem(${idx})"
+                  class="px-2 py-1.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/40 text-rose-200 text-xs cursor-pointer"
+                >
+                  ✕
+                </button>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderEditorEffectsTab(bNum, bCfg) {
+      const currentPageBgType = bCfg.pageBgType || 'standard';
+      const currentPageStdBg = bCfg.pageStandardBg || 'velvet-rose';
+      const currentPageMediaId = bCfg.pageMediaId || '';
+
+      return `
+        <!-- Окремий фон для кожної сторінки (1..4) -->
+        <div class="p-3.5 rounded-2xl bg-white/5 border border-white/10 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <div class="text-xs font-bold uppercase tracking-wider text-pink-300">Фон сторінки ${bNum} з 4</div>
+            <div class="flex gap-1">
+              ${[1, 2, 3, 4].map((num) => `
+                <button
+                  type="button"
+                  onclick="selectEditorBlock(${num})"
+                  class="w-6 h-6 rounded-lg text-[11px] font-bold cursor-pointer ${
+                    bNum === num ? 'bg-pink-500 text-white' : 'bg-white/10 text-pink-200 hover:bg-white/20'
+                  }"
+                >${num}</button>
+              `).join('')}
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <button
+              type="button"
+              onclick="state.config.blocks[${bNum}].pageBgType = 'standard'; renderPreviewAndShell();"
+              class="py-2 px-3 rounded-xl text-xs font-semibold cursor-pointer ${
+                currentPageBgType === 'standard' ? 'bg-pink-500 text-white' : 'bg-white/10 text-pink-100'
+              }"
+            >
+              Стандартний
+            </button>
+            <button
+              type="button"
+              onclick="state.config.blocks[${bNum}].pageBgType = 'media'; renderPreviewAndShell();"
+              class="py-2 px-3 rounded-xl text-xs font-semibold cursor-pointer ${
+                currentPageBgType === 'media' ? 'bg-pink-500 text-white' : 'bg-white/10 text-pink-100'
+              }"
+            >
+              Свій GIF / MP4
+            </button>
+          </div>
+
+          ${
+            currentPageBgType === 'standard'
+              ? `<select
+                  onchange="state.config.blocks[${bNum}].pageStandardBg = this.value; renderPreviewAndShell();"
+                  class="w-full bg-black/45 border border-white/15 rounded-xl px-3 py-2 text-white text-xs"
+                >
+                  ${STANDARD_BACKGROUNDS.map((bg) => `
+                    <option value="${bg.id}" ${currentPageStdBg === bg.id ? 'selected' : ''}>${bg.name}</option>
+                  `).join('')}
+                </select>`
+              : `<div class="space-y-2">
+                  <select
+                    onchange="state.config.blocks[${bNum}].pageMediaId = this.value || null; renderPreviewAndShell();"
+                    class="w-full bg-black/45 border border-white/15 rounded-xl px-3 py-2 text-white text-xs"
+                  >
+                    <option value="">— Обери медіа для фону сторінки ${bNum} —</option>
+                    ${state.mediaLibrary.map((m) => `
+                      <option value="${m.id}" ${currentPageMediaId === m.id ? 'selected' : ''}>
+                        ${escapeHtml(m.name)} (${formatFileSize(m.sizeBytes)})
+                      </option>
+                    `).join('')}
+                  </select>
+                  <label class="block w-full py-2 px-3 rounded-xl bg-pink-500/20 hover:bg-pink-500/30 border border-pink-400/35 text-pink-100 text-xs font-semibold text-center cursor-pointer">
+                    📤 Завантажити фон сторінки ${bNum} (GIF 20МБ+ / MP4 / Фото)
+                    <input
+                      type="file"
+                      accept="image/*,video/mp4,video/*,.gif,.mp4"
+                      class="hidden"
+                      onchange="handleDirectMediaUpload(event, 'pageBg', ${bNum})"
+                    />
+                  </label>
+                 </div>`
+          }
+        </div>
+
+        <!-- Ефекти на фоні (12+ варіантів) -->
+        <div class="p-3.5 rounded-2xl bg-white/5 border border-white/10 space-y-2">
+          <label class="block text-xs font-bold uppercase tracking-wider text-pink-300">
+            Ефекти на фоні (${AMBIENT_EFFECTS.length} варіантів)
+          </label>
+          <select
+            onchange="state.config.ambientEffect = this.value; startAmbientEffects(); renderEditorOnly();"
+            class="w-full bg-black/45 border border-white/15 rounded-xl px-3 py-2.5 text-white text-xs"
+          >
+            ${AMBIENT_EFFECTS.map((fx) => `
+              <option value="${fx.id}" ${state.config.ambientEffect === fx.id ? 'selected' : ''}>${fx.name}</option>
+            `).join('')}
+          </select>
+        </div>
+
+        <!-- Ефекти після натискання кнопок / кліку (12+ варіантів) -->
+        <div class="p-3.5 rounded-2xl bg-white/5 border border-white/10 space-y-2.5">
+          <label class="block text-xs font-bold uppercase tracking-wider text-pink-300">
+            Ефекти після натискання кнопок (${CLICK_EFFECTS.length} варіантів)
+          </label>
+          <select
+            onchange="state.config.clickEffect = this.value;"
+            class="w-full bg-black/45 border border-white/15 rounded-xl px-3 py-2.5 text-white text-xs"
+          >
+            ${CLICK_EFFECTS.map((fx) => `
+              <option value="${fx.id}" ${state.config.clickEffect === fx.id ? 'selected' : ''}>${fx.name}</option>
+            `).join('')}
+          </select>
+
+          <div class="pt-1">
+            <label class="block text-xs text-pink-200/80 mb-1">Ефект кліку саме у Блоці ${bNum}</label>
+            <select
+              onchange="state.config.blocks[${bNum}].clickFx = this.value;"
+              class="w-full bg-black/45 border border-white/15 rounded-xl px-3 py-2 text-white text-xs"
+            >
+              ${CLICK_EFFECTS.map((fx) => `
+                <option value="${fx.id}" ${bCfg.clickFx === fx.id ? 'selected' : ''}>${fx.name}</option>
+              `).join('')}
+            </select>
+          </div>
+        </div>
+
+        <!-- Анімації кнопок (12 варіантів) -->
+        <div class="p-3.5 rounded-2xl bg-white/5 border border-white/10 space-y-2">
+          <label class="block text-xs font-bold uppercase tracking-wider text-pink-300">
+            Анімація кнопок (${BUTTON_ANIMATIONS.length} варіантів)
+          </label>
+          <select
+            onchange="state.config.buttonAnimation = this.value; renderPreviewOnly();"
+            class="w-full bg-black/45 border border-white/15 rounded-xl px-3 py-2.5 text-white text-xs"
+          >
+            ${BUTTON_ANIMATIONS.map((anim) => `
+              <option value="${anim.id}" ${state.config.buttonAnimation === anim.id ? 'selected' : ''}>${anim.name}</option>
+            `).join('')}
+          </select>
+        </div>
+
+        <!-- Анімації блоків (12 варіантів) -->
+        <div class="p-3.5 rounded-2xl bg-white/5 border border-white/10 space-y-2.5">
+          <label class="block text-xs font-bold uppercase tracking-wider text-pink-300">
+            Анімація блоків (${BLOCK_ANIMATIONS.length} варіантів)
+          </label>
+          <select
+            onchange="state.config.blockAnimation = this.value; renderPreviewOnly();"
+            class="w-full bg-black/45 border border-white/15 rounded-xl px-3 py-2.5 text-white text-xs"
+          >
+            ${BLOCK_ANIMATIONS.map((anim) => `
+              <option value="${anim.id}" ${state.config.blockAnimation === anim.id ? 'selected' : ''}>${anim.name}</option>
+            `).join('')}
+          </select>
+
+          <div class="pt-1">
+            <label class="block text-xs text-pink-200/80 mb-1">Окрема анімація для Блоку ${bNum}</label>
+            <select
+              onchange="state.config.blocks[${bNum}].blockAnim = this.value; renderPreviewOnly();"
+              class="w-full bg-black/45 border border-white/15 rounded-xl px-3 py-2 text-white text-xs"
+            >
+              ${BLOCK_ANIMATIONS.map((anim) => `
+                <option value="${anim.id}" ${bCfg.blockAnim === anim.id ? 'selected' : ''}>${anim.name}</option>
+              `).join('')}
+            </select>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderEditorMediaTab(bNum, bCfg) {
+      return `
+        <div class="p-3.5 rounded-2xl bg-gradient-to-br from-pink-500/15 to-purple-500/15 border border-pink-300/25 space-y-2.5">
+          <div class="text-xs font-bold uppercase tracking-wider text-pink-200">
+            Завантаження GIF (20 МБ+) та MP4 (авто-без звуку)
+          </div>
+          <p class="text-xs text-pink-100/80 leading-relaxed">
+            Завантажуй великі GIF-файли (20 МБ і більше) або MP4-відео. Будь-яке MP4 автоматично розпізнається і відтворюється без звуку в циклі як жива анімація.
+          </p>
+          <label class="block w-full py-3 px-4 rounded-xl bg-pink-500 hover:bg-pink-400 text-white text-xs font-bold text-center cursor-pointer shadow-lg">
+            ➕ Обрати GIF / MP4 / Зображення
+            <input
+              type="file"
+              multiple
+              accept="image/*,video/mp4,video/*,.gif,.mp4"
+              class="hidden"
+              onchange="handleLibraryUpload(event)"
+            />
+          </label>
+        </div>
+
+        <div class="space-y-2.5">
+          <div class="text-xs font-bold uppercase tracking-wider text-pink-300">
+            Бібліотека завантажених файлів (${state.mediaLibrary.length})
+          </div>
+
+          ${
+            state.mediaLibrary.length === 0
+              ? `<div class="p-4 rounded-2xl bg-white/5 border border-white/10 text-xs text-pink-200/70 text-center">
+                  Поки що файлів немає. Завантаж свій GIF або MP4 вище.
+                 </div>`
+              : state.mediaLibrary.map((item) => {
+                  const badge =
+                    item.kind === 'mp4-silent' || item.kind === 'video-silent'
+                      ? '🔇 MP4 без звуку'
+                      : item.kind === 'gif'
+                        ? '🎞️ GIF'
+                        : '🖼️ Фото';
+                  return `
+                    <div class="p-3 rounded-2xl bg-white/5 border border-white/10 space-y-2">
+                      <div class="flex items-start justify-between gap-2">
+                        <div class="min-w-0">
+                          <div class="text-xs font-bold text-white truncate">${escapeHtml(item.name)}</div>
+                          <div class="text-[11px] text-pink-200/75 flex flex-wrap gap-2 mt-0.5">
+                            <span>${badge}</span>
+                            <span>• ${formatFileSize(item.sizeBytes)}</span>
+                            ${item.durationSec ? `<span>• ${item.durationSec}с</span>` : ''}
+                          </div>
+                        </div>
+                        <button
+                          type="button"
+                          onclick="removeMediaItem('${item.id}')"
+                          class="px-2 py-1 rounded-lg bg-rose-500/20 hover:bg-rose-500/40 text-rose-200 text-xs cursor-pointer"
+                        >
+                          Видалити
+                        </button>
+                      </div>
+
+                      <div class="flex flex-wrap gap-1.5 pt-1">
+                        <button
+                          type="button"
+                          onclick="applyMediaToTarget('${item.id}', 'frame', ${bNum})"
+                          class="px-2.5 py-1 rounded-lg bg-purple-500/25 hover:bg-purple-500/40 text-purple-100 text-[11px] font-semibold cursor-pointer"
+                        >
+                          У віконце Блоку ${bNum}
+                        </button>
+                        <button
+                          type="button"
+                          onclick="applyMediaToTarget('${item.id}', 'blockBg', ${bNum})"
+                          class="px-2.5 py-1 rounded-lg bg-pink-500/25 hover:bg-pink-500/40 text-pink-100 text-[11px] font-semibold cursor-pointer"
+                        >
+                          На фон Блоку ${bNum}
+                        </button>
+                        <button
+                          type="button"
+                          onclick="applyMediaToTarget('${item.id}', 'pageBg', ${bNum})"
+                          class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-pink-100 text-[11px] font-semibold cursor-pointer"
+                        >
+                          На фон сторінки ${bNum}
+                        </button>
+                      </div>
+                    </div>
+                  `;
+                }).join('')
+          }
+        </div>
+      `;
+    }
+
+    function renderEditorShareTab() {
+      const shareUrl = window.location.href;
+      const qrSrc = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(shareUrl)}`;
+
+      return `
+        <div class="p-3.5 rounded-2xl bg-sky-500/10 border border-sky-300/25 space-y-2.5">
+          <div class="text-xs font-bold uppercase tracking-wider text-sky-300">
+            Отримання відповіді після опитування у твій Telegram
+          </div>
+          <p class="text-xs text-pink-100/80 leading-relaxed">
+            Вкажи токен бота з <b>@BotFather</b> та свій <b>Chat ID</b> (наприклад через <b>@userinfobot</b>, і натисни /start у своєму боті). При переході до 4-го блоку відповідь автоматично прийде тобі в Telegram.
+          </p>
+          <div>
+            <label class="block text-[11px] text-pink-200/80 mb-1">Telegram Bot Token</label>
+            <input
+              id="inp-tg-bot-token"
+              type="password"
+              value="${escapeHtml(state.config.telegramBotToken || '')}"
+              oninput="state.config.telegramBotToken = this.value; scheduleAutoSave();"
+              placeholder="123456789:AAHd..."
+              class="w-full bg-black/45 border border-white/15 rounded-xl px-3 py-2 text-white text-xs"
+            />
+          </div>
+          <div>
+            <label class="block text-[11px] text-pink-200/80 mb-1">Твій Telegram Chat ID</label>
+            <input
+              id="inp-tg-chat-id"
+              type="text"
+              value="${escapeHtml(state.config.telegramChatId || '')}"
+              oninput="state.config.telegramChatId = this.value; scheduleAutoSave();"
+              placeholder="Наприклад: 123456789"
+              class="w-full bg-black/45 border border-white/15 rounded-xl px-3 py-2 text-white text-xs"
+            />
+          </div>
+          <label class="flex items-center justify-between pt-1 cursor-pointer">
+            <span class="text-xs text-pink-100">Автоматично надсилати відповідь при відкритті підсумку</span>
+            <input
+              type="checkbox"
+              ${state.config.telegramAutoSendOnSummary !== false ? 'checked' : ''}
+              onchange="state.config.telegramAutoSendOnSummary = this.checked; scheduleAutoSave();"
+              class="accent-pink-500"
+            />
+          </label>
+        </div>
+
+        <div class="p-3.5 rounded-2xl bg-white/5 border border-white/10 space-y-2.5">
+          <div class="text-xs font-bold uppercase tracking-wider text-pink-300">
+            Миттєвий перехід після фінальної кнопки
+          </div>
+          <p class="text-xs text-pink-100/80">
+            Коли відвідувач натисне фінальну кнопку в 4-му блоці («Підсумок»), його буде моментально перекинуто за вказаним посиланням:
+          </p>
+          <input
+            id="inp-redirect-url"
+            type="url"
+            value="${escapeHtml(state.config.redirectUrl)}"
+            oninput="state.config.redirectUrl = this.value;"
+            placeholder="https://t.me/твій_нік або інше посилання"
+            class="w-full bg-black/45 border border-white/15 rounded-xl px-3 py-2 text-white text-xs"
+          />
+          <label class="flex items-center justify-between pt-1 cursor-pointer">
+            <span class="text-xs text-pink-100">Відкривати у новій вкладці</span>
+            <input
+              type="checkbox"
+              ${state.config.openInNewTab ? 'checked' : ''}
+              onchange="state.config.openInNewTab = this.checked;"
+              class="accent-pink-500"
+            />
+          </label>
+        </div>
+
+        <div class="p-3.5 rounded-2xl bg-white/5 border border-white/10 space-y-3 text-center">
+          <div class="text-xs font-bold uppercase tracking-wider text-pink-300">
+            QR-код для відкриття на телефоні
+          </div>
+          <div class="flex justify-center">
+            <img
+              src="${qrSrc}"
+              alt="QR-код запрошення"
+              onerror="this.src='https://placehold.co/220x220/260c28/fbcfe8?text=QR+Code';"
+              class="w-44 h-44 rounded-2xl border border-white/20 bg-white p-2"
+            />
+          </div>
+          <div class="text-[11px] text-pink-200/75 break-all bg-black/35 p-2 rounded-xl border border-white/10">
+            ${escapeHtml(shareUrl)}
+          </div>
+          <button
+            type="button"
+            onclick="copyCurrentLink()"
+            class="w-full py-2.5 px-4 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold cursor-pointer"
+          >
+            📋 Скопіювати посилання
+          </button>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 9. ДІЇ КОРИСТУВАЧА ТА ШВИДКЕ ОНОВЛЕННЯ DOM БЕЗ ВТРАТИ ФОКУСУ
+    // =========================================================================
+
+    function renderMainLayout() {
+      const root = document.getElementById('app');
+      if (!root) return;
+
+      let stepHtml = '';
+      if (state.currentStep === 1) stepHtml = renderBlock1();
+      else if (state.currentStep === 2) stepHtml = renderBlock2();
+      else if (state.currentStep === 3) stepHtml = renderBlock3();
+      else stepHtml = renderBlock4();
+
+      root.innerHTML = `
+        ${getPageBackgroundHtml()}
+        <div id="ambient-layer" class="fixed inset-0 z-[5] pointer-events-none overflow-hidden"></div>
+        <div id="toast-banner" class="fixed top-4 right-4 z-[80] max-w-sm"></div>
+
+        <div class="relative z-10 min-h-screen flex flex-col lg:flex-row">
+          ${renderEditorDrawer()}
+
+          <main class="flex-1 flex flex-col justify-between px-4 py-6 sm:px-8 sm:py-8">
+            <div>
+              <!-- Верхня панель стану -->
+              <div class="max-w-3xl mx-auto flex flex-wrap items-center justify-between gap-2 mb-5">
+                <div class="flex items-center gap-2">
+                  <span class="px-3 py-1 rounded-full bg-white/10 border border-white/15 text-xs font-semibold text-pink-100">
+                    ${state.mode === 'editor' ? '🛠 Режим редактора' : '💌 Запрошення'}
+                  </span>
+                  <span id="live-page-title" class="text-xs sm:text-sm font-bold text-pink-200/90 truncate max-w-[200px] sm:max-w-xs">
+                    ${escapeHtml(state.config.pageTitle)}
+                  </span>
+                </div>
+
+                ${
+                  state.mode === 'guest'
+                    ? `<button
+                        type="button"
+                        onclick="switchMode('editor')"
+                        class="px-3.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-semibold text-white cursor-pointer"
+                      >
+                        🎨 Редагувати
+                      </button>`
+                    : `<button
+                        type="button"
+                        data-no-click-fx="true"
+                        onclick="saveAllChanges('Збережено! Всі зміни зафіксовано ✨')"
+                        class="px-3.5 py-1.5 rounded-xl bg-pink-500/25 hover:bg-pink-500/40 border border-pink-300/35 text-xs font-bold text-pink-100 cursor-pointer"
+                      >
+                        💾 Зберегти
+                      </button>`
+                }
+              </div>
+
+              ${renderStepNavigator()}
+
+              <!-- Активний блок запрошення -->
+              <div id="preview-stage">
+                ${stepHtml}
+              </div>
+            </div>
+
+            <footer class="max-w-3xl mx-auto w-full text-center pt-8 pb-2 text-[11px] sm:text-xs text-pink-200/55">
+              Інтерактивне запрошення • Підтримка великих GIF (20 МБ+) та беззвучних MP4
+            </footer>
+          </main>
+        </div>
+      `;
+
+      renderToast();
+      startAmbientEffects();
+    }
+
+    function renderPreviewOnly() {
+      const stage = document.getElementById('preview-stage');
+      if (!stage) {
+        renderMainLayout();
+        return;
+      }
+      if (state.currentStep === 1) stage.innerHTML = renderBlock1();
+      else if (state.currentStep === 2) stage.innerHTML = renderBlock2();
+      else if (state.currentStep === 3) stage.innerHTML = renderBlock3();
+      else stage.innerHTML = renderBlock4();
+    }
+
+    function renderEditorOnly() {
+      renderMainLayout();
+    }
+
+    function renderPreviewAndShell() {
+      renderMainLayout();
+    }
+
+    function renderToast() {
+      const banner = document.getElementById('toast-banner');
+      if (!banner) return;
+      if (!state.saveToast) {
+        banner.innerHTML = '';
+        return;
+      }
+      banner.innerHTML = `
+        <div class="px-4 py-3 rounded-2xl bg-emerald-950/90 border border-emerald-400/45 text-emerald-100 text-xs sm:text-sm font-semibold shadow-2xl backdrop-blur-md">
+          ${escapeHtml(state.saveToast)}
+        </div>
+      `;
+    }
+
+    // Точкові оновлення текстів під час набору без втрати фокусу в input
+    function updateLiveRecipientBadge() {
+      renderPreviewOnly();
+    }
+
+    function updateLiveTexts() {
+      renderPreviewOnly();
+    }
+
+    function switchMode(newMode) {
+      syncInputsToConfig();
+      state.mode = newMode;
+      renderMainLayout();
+    }
+
+    function setEditorTab(tabName) {
+      syncInputsToConfig();
+      state.activeEditorTab = tabName;
+      renderMainLayout();
+    }
+
+    function selectEditorBlock(num) {
+      syncInputsToConfig();
+      state.selectedBlockNum = num;
+      state.currentStep = num;
+      renderMainLayout();
+    }
+
+    function goToStep(stepNum) {
+      state.currentStep = stepNum;
+      if (state.mode === 'editor') {
+        state.selectedBlockNum = stepNum;
+      }
+      renderMainLayout();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (stepNum === 4 && state.config.telegramAutoSendOnSummary !== false) {
+        sendSurveyAnswerToTelegram(false);
+      }
+    }
+
+    function acceptInvitationAndNext() {
+      state.guestAnswers.accepted = true;
+      persistGuestQuietly();
+      goToStep(2);
+    }
+
+    function handleNoClick(e) {
+      if (state.config.noButtonEvades) {
+        evadeNoButton(e);
+        return;
+      }
+      state.saveToast = 'Ця кнопка ніби соромиться — спробуй натиснути «Так» 💕';
+      renderToast();
+    }
+
+    function updateGuestDate(val) {
+      state.guestAnswers.date = val;
+      persistGuestQuietly();
+    }
+
+    function updateGuestTime(val) {
+      state.guestAnswers.time = val;
+      persistGuestQuietly();
+    }
+
+    function toggleActivity(id) {
+      const idx = state.guestAnswers.selectedActivities.indexOf(id);
+      if (idx >= 0) {
+        state.guestAnswers.selectedActivities.splice(idx, 1);
+      } else {
+        state.guestAnswers.selectedActivities.push(id);
+      }
+      persistGuestQuietly();
+      renderPreviewOnly();
+    }
+
+    function addActivityItem() {
+      state.config.activities.push({
+        id: 'act_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        label: 'Нова ідея побачення',
+        emoji: '✨'
+      });
+      renderMainLayout();
+    }
+
+    function removeActivityItem(idx) {
+      if (state.config.activities.length <= 1) return;
+      state.config.activities.splice(idx, 1);
+      renderMainLayout();
+    }
+
+    function setBlockBgType(blockNum, type) {
+      state.config.blocks[blockNum].bgType = type;
+      renderMainLayout();
+    }
+
+    function setBlockStandardBg(blockNum, bgId) {
+      state.config.blocks[blockNum].bgType = 'standard';
+      state.config.blocks[blockNum].standardBg = bgId;
+      renderPreviewOnly();
+    }
+
+    function setBlockBgMedia(blockNum, mediaId) {
+      state.config.blocks[blockNum].bgType = 'media';
+      state.config.blocks[blockNum].mediaId = mediaId || null;
+      renderPreviewOnly();
+    }
+
+    function setBlockFrameMedia(blockNum, mediaId) {
+      state.config.blocks[blockNum].frameMediaId = mediaId || null;
+      renderPreviewOnly();
+    }
+
+    function setBlockSizePreset(blockNum, presetId) {
+      state.config.blocks[blockNum].sizePreset = presetId;
+      renderMainLayout();
+    }
+
+    function setBlockObjectFit(blockNum, fitVal) {
+      state.config.blocks[blockNum].objectFit = fitVal;
+      renderPreviewOnly();
+    }
+
+    async function handleLibraryUpload(event) {
+      const files = Array.from(event.target.files || []);
+      event.target.value = '';
+      if (!files.length) return;
+
+      state.isUploading = true;
+      renderMainLayout();
+
+      try {
+        for (let i = 0; i < files.length; i++) {
+          const f = files[i];
+          state.uploadProgressText = `Обробка ${i + 1}/${files.length}: ${f.name} (${formatFileSize(f.size)})...`;
+          renderMainLayout();
+          const record = await processUploadedMediaFile(f);
+          state.mediaLibrary.unshift(record);
+        }
+        rebuildMediaUrls();
+        state.saveToast = `Завантажено файлів: ${files.length} (MP4 автоматично без звуку)`;
+      } catch (err) {
+        console.error(err);
+        state.saveToast = 'Не вдалося зберегти файл у локальному сховищі';
+      } finally {
+        state.isUploading = false;
+        state.uploadProgressText = '';
+        renderMainLayout();
+      }
+    }
+
+    async function handleDirectMediaUpload(event, targetType, blockNum) {
+      const files = Array.from(event.target.files || []);
+      event.target.value = '';
+      if (!files.length) return;
+
+      const file = files[0];
+      state.isUploading = true;
+      state.uploadProgressText = `Підготовка ${file.name} (${formatFileSize(file.size)})...`;
+      renderMainLayout();
+
+      try {
+        const record = await processUploadedMediaFile(file);
+        state.mediaLibrary.unshift(record);
+        rebuildMediaUrls();
+
+        if (targetType === 'blockBg' && blockNum) {
+          state.config.blocks[blockNum].bgType = 'media';
+          state.config.blocks[blockNum].mediaId = record.id;
+        } else if (targetType === 'blockFrame' && blockNum) {
+          state.config.blocks[blockNum].frameMediaId = record.id;
+        } else if (targetType === 'pageBg') {
+          const targetStep = blockNum || state.selectedBlockNum || state.currentStep || 1;
+          state.config.blocks[targetStep].pageBgType = 'media';
+          state.config.blocks[targetStep].pageMediaId = record.id;
+        }
+
+        state.saveToast = record.silentEnforced
+          ? `MP4 «${file.name}» адаптовано без звуку та підставлено!`
+          : `Файл «${file.name}» (${formatFileSize(file.size)}) успішно додано!`;
+      } catch (err) {
+        console.error(err);
+        state.saveToast = 'Помилка під час завантаження медіа';
+      } finally {
+        state.isUploading = false;
+        state.uploadProgressText = '';
+        renderMainLayout();
+      }
+    }
+
+    function applyMediaToTarget(mediaId, targetType, blockNum) {
+      if (targetType === 'frame' && blockNum) {
+        state.config.blocks[blockNum].frameMediaId = mediaId;
+      } else if (targetType === 'blockBg' && blockNum) {
+        state.config.blocks[blockNum].bgType = 'media';
+        state.config.blocks[blockNum].mediaId = mediaId;
+      } else if (targetType === 'pageBg') {
+        const targetStep = blockNum || state.selectedBlockNum || state.currentStep || 1;
+        state.config.blocks[targetStep].pageBgType = 'media';
+        state.config.blocks[targetStep].pageMediaId = mediaId;
+      }
+      state.saveToast = 'Медіа застосовано!';
+      renderMainLayout();
+    }
+
+    async function removeMediaItem(mediaId) {
+      await deleteMediaFromDB(mediaId);
+      state.mediaLibrary = state.mediaLibrary.filter((m) => m.id !== mediaId);
+      rebuildMediaUrls();
+
+      if (state.config.pageMediaId === mediaId) state.config.pageMediaId = null;
+      for (const k of [1, 2, 3, 4]) {
+        if (state.config.blocks[k].mediaId === mediaId) state.config.blocks[k].mediaId = null;
+        if (state.config.blocks[k].frameMediaId === mediaId) state.config.blocks[k].frameMediaId = null;
+        if (state.config.blocks[k].pageMediaId === mediaId) state.config.blocks[k].pageMediaId = null;
+      }
+      renderMainLayout();
+    }
+
+    function resetDefaultConfig() {
+      state.config = structuredClone(DEFAULT_CONFIG);
+      state.noButtonOffset = { x: 0, y: 0 };
+      localStorage.removeItem(STORAGE_KEY_CONFIG);
+      state.saveToast = 'Скинуто до стандартного шаблону';
+      renderMainLayout();
+    }
+
+    // Моментальний перехід відвідувача на наступну сторінку після натискання фінальної кнопки
+    async function instantRedirectNextPage() {
+      persistGuestQuietly();
+      if (state.config.telegramBotToken && state.config.telegramChatId) {
+        await sendSurveyAnswerToTelegram(false);
+      }
+      const rawUrl = (state.config.redirectUrl || '').trim();
+      const targetUrl = rawUrl && /^https?:\/\//i.test(rawUrl)
+        ? rawUrl
+        : rawUrl
+          ? 'https://' + rawUrl.replace(/^\/+/, '')
+          : 'https://t.me/';
+
+      if (state.config.openInNewTab) {
+        window.open(targetUrl, '_blank', 'noopener,noreferrer');
+      } else {
+        window.location.href = targetUrl;
+      }
+    }
+
+    function persistGuestQuietly() {
+      try {
+        localStorage.setItem(STORAGE_KEY_GUEST_STATE, JSON.stringify(state.guestAnswers));
+      } catch (_) {}
+    }
+
+    function copyCurrentLink() {
+      const text = window.location.href;
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        state.saveToast = 'Посилання скопійовано у буфер обміну!';
+      } catch (_) {
+        state.saveToast = 'Скопіюй посилання з адресного рядка';
+      }
+      renderToast();
+    }
+
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    // Гаряча клавіша Ctrl+S / Cmd+S для швидкого збереження
+    document.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+        e.preventDefault();
+        saveAllChanges('Збережено (Ctrl/Cmd + S) 💾');
+      }
+    });
+
+    // Ініціалізація при завантаженні сторінки
+    window.addEventListener('DOMContentLoaded', async () => {
+      loadSavedConfig();
+      state.mediaLibrary = await getAllMediaFromDB();
+      rebuildMediaUrls();
+      renderMainLayout();
+    });
+  </script>
+</body>
+</html>
